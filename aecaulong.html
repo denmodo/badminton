@@ -495,8 +495,11 @@ function writeResultSafe(id,val){
 
 /* ===== Lưu trên máy & đồng bộ Firebase ===== */
 function serializeState(){return {ver:1,players:players,results:results,metaAt:metaAt,resetAt:resetAt}}
+function clearLocalState(){
+  try{localStorage.removeItem(LS_KEY);sessionStorage.removeItem(LS_KEY)}catch(_){}
+}
 function saveLocal(){
-  if(!hasValidPlayers(players)&&!resetAt)return;
+  if(!hasValidPlayers(players))return;
   try{localStorage.setItem(LS_KEY,JSON.stringify(serializeState()))}catch(_){}
 }
 function loadLocalState(){
@@ -505,7 +508,7 @@ function loadLocalState(){
     if(!raw||typeof raw!=="object")return false;
     resetAt=Number(raw.resetAt)||0;
     const p=normalizePlayers(raw.players);
-    if(!p){players=emptyPlayers();results={};metaAt=0;return false}
+    if(!p){players=emptyPlayers();results={};metaAt=0;clearLocalState();return false}
     players=p;metaAt=Number(raw.metaAt)||0;
     results={};
     if(raw.results&&typeof raw.results==="object"){
@@ -567,7 +570,7 @@ function applyRemoteData(v){
     for(const k in localEditAt)delete localEditAt[k];
     if(scoreUI)closeScoreModal();
     closeEditDone();
-    saveLocal();
+    clearLocalState();
   }
   const rp=normalizePlayers(v.players);
   if(rp&&(!hasValidPlayers(players)||rm>=metaAt)){players=rp;metaAt=rm}
@@ -1084,7 +1087,7 @@ function resetAllData(){
   resetAt=Math.max(Date.now(),resetAt+1);
   players=emptyPlayers();results={};metaAt=0;
   for(const k in localEditAt)delete localEditAt[k];
-  saveLocal();
+  clearLocalState();
   if(remoteDB)remoteDB.ref(RDB).set(serializeState()).catch(()=>setSync("error"));
   renderAll();
   showSetupForm("first");
@@ -1140,6 +1143,9 @@ document.addEventListener("keydown",e=>{
   if(document.getElementById("adminOverlay")){closeAdmin();return}
   if(setupUI==="edit")closeSetupOverlay();
 });
+/* Nếu trình duyệt khôi phục trang cũ từ bộ nhớ đệm (Back/Forward),
+   tải lại để không hiện tên/kết quả đã bị Reset tất cả. */
+window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 
 /* ===== Khởi động ===== */
 (function init(){
