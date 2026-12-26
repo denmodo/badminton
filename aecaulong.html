@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<meta name="description" content="Giải cầu lông 4 đội A, B, C, D: vòng tròn 6 trận, mỗi trận 1 set đánh 21 chạm 25, chọn 2 đội vào chung kết và 2 đội tranh hạng 3–4.">
+<title>Giải cầu lông 4 đội</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#667085;--line:#e5e7eb;--accent:#2563eb;--ok:#15803d;--warn:#b45309;--soft:rgba(148,163,184,.14);--soft2:rgba(148,163,184,.22);--input:#fff}
+body.dark{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--line:#334155;--accent:#3b82f6;--ok:#22c55e;--warn:#f59e0b;--soft:rgba(148,163,184,.14);--soft2:rgba(148,163,184,.24);--input:#0f172a}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Vietnamese",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.container{max-width:1200px;margin:auto;padding:20px}
+h1{margin:0 0 4px;font-size:28px;line-height:1.25}h2{font-size:19px;margin:0 0 10px}
+.sub{color:var(--muted);margin-bottom:0}
+.format-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;line-height:1.35}
+.chip b{color:var(--text)}
+.sync-line{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin:9px 0 14px;min-height:18px}
+.sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:0 0 auto}
+.sync-dot.online{background:#22c55e}.sync-dot.error{background:#f59e0b}.sync-dot.connecting{background:#60a5fa;animation:pulseDot 1.2s ease-in-out infinite}
+@keyframes pulseDot{50%{opacity:.35}}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;touch-action:manipulation;font-family:inherit;font-size:15px;line-height:1.35}
+button.secondary{background:#475467}button.danger{background:#b42318}button.green{background:var(--ok)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.sm-btn{min-width:60px;padding:7px 12px;font-size:13px;border-radius:10px;background:var(--soft2);color:var(--text);font-weight:700}
+button.sm-btn:hover{filter:brightness(.97)}
+button.sm-btn.danger{background:#b42318;color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #1018280a}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.small{font-size:12px}.muted{color:var(--muted)}.hidden{display:none!important}
+body:not(.admin) .admin-needed{display:none!important}
+.gtitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.gtitle h2{margin:0}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--soft2);color:var(--muted);font-size:12px;font-weight:800;white-space:nowrap}
+.pill.done{background:#dcfce7;color:#166534}
+body.dark .pill.done{background:#052e16;color:#86efac}
+.rule-note{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.55}
+.rule-note b{color:var(--text)}
+/* đội thi đấu */
+.team{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:12px 13px;min-width:0;background:var(--card)}
+.team-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.team-head-left{display:flex;align-items:center;gap:8px;min-width:0}
+.tbadge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;color:#fff;font-weight:900;font-size:14px;flex:0 0 auto;line-height:1}
+.tname{font-weight:800;font-size:15px}
+.tmeta{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.prow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);min-width:0}
+.prow:last-child{border-bottom:0}
+.posbadge{display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:2px 7px;border-radius:999px;background:var(--soft2);color:var(--muted);font-size:10.5px;font-weight:800;flex:0 0 auto}
+.pname2{font-weight:700;overflow-wrap:anywhere;min-width:0}
+/* bảng xếp hạng */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:middle}
+th{font-size:11.5px;color:var(--muted);background:var(--soft);white-space:nowrap;font-weight:800}
+td.num,th.num{text-align:center}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.qual-row td{background:rgba(34,197,94,.055)}
+tbody tr.cut-row td{border-top:2px dashed var(--line)}
+.rank-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--soft2);font-weight:900;font-size:12.5px}
+.qual-row .rank-num{background:#dcfce7;color:#166534}
+body.dark .qual-row .rank-num{background:#145332;color:#86efac}
+.team-cell{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.qualify{color:var(--ok);font-weight:900;font-size:11.5px;white-space:nowrap}
+.qualify.tentative{color:var(--muted);font-weight:700}
+.ticket{color:var(--muted);font-weight:700;font-size:11.5px;white-space:nowrap}
+.compact-only{display:none}
+.diff-plus{color:var(--ok);font-weight:800}
+.diff-minus{color:#b42318;font-weight:800}
+body.dark .diff-minus{color:#fca5a5}
+/* lịch thi đấu & thẻ trận */
+.round-block{margin:16px 0}
+.round-block:first-child{margin-top:4px}
+.round-block:last-child{margin-bottom:0}
+.round-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.round-head .rnum{background:var(--accent);font-size:12px;min-width:auto;padding:0 9px;height:24px;margin-right:0}
+.round-block .grid2{gap:12px}
+.round-block .grid2>.card{margin:0}
+.rnum{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:21px;padding:0 6px;border-radius:6px;background:#64748b;color:#fff;font-size:11px;font-weight:800;margin-right:6px;vertical-align:middle;white-space:nowrap}
+.vs{color:var(--muted);font-size:12px;font-weight:600;margin:0 4px}
+.mcard{border-left:5px solid var(--line)}
+.round-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.round-title h3{margin:0;font-size:16px;min-width:0}
+.head-right{display:flex;align-items:center;gap:6px}
+.status-pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap;background:var(--soft2);color:var(--muted)}
+.status-pill.done{background:#dcfce7;color:#166534}
+.status-pill.live{background:rgba(245,158,11,.16);color:var(--warn)}
+body.dark .status-pill.done{background:#052e16;color:#86efac}
+.games{display:flex;flex-direction:column;gap:2px}
+.game-row{display:flex;flex-direction:column;gap:4px;padding:7px 2px 3px}
+.gline1{display:flex;align-items:center;justify-content:center;gap:10px;min-height:36px}
+.gscorewrap{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.gline2{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.pairname{font-weight:700;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.pairname.r{text-align:right}
+.gscore{font-size:28px;font-weight:900;min-width:34px;text-align:center;line-height:1.05}
+.gscore.lose{font-weight:600;color:var(--muted)}
+.gscore.live{color:var(--muted);font-weight:800}
+.gdash{color:var(--muted);font-weight:600;font-size:12px}
+.score-btn{width:34px;height:32px;padding:0;border-radius:10px;background:var(--soft);color:var(--text);font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.score-btn:hover{background:var(--soft2)}
+/* kết quả chung cuộc */
+.result-card.no-info{display:none!important}
+.result-grid{gap:14px;margin:0}
+.result-grid>.card{margin:0}
+.result-card h2{display:flex;align-items:center;gap:6px}
+.result-pending{color:var(--muted);font-size:13px;padding:3px 0}
+.qualify.win-line{margin-top:6px;display:block;text-align:center}
+.podium{display:flex;flex-direction:column;gap:8px}
+.pod{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--card)}
+.pod .medal{font-size:26px;line-height:1;flex:0 0 auto}
+.pod .pbody{flex:1;min-width:0}
+.pod .prank{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pod .pteam{font-size:19px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.pod .pnames{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px;overflow-wrap:anywhere}
+.pod .pscore{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;flex:0 0 auto;text-align:right}
+.pod.gold{border-left-color:#f59e0b;background:linear-gradient(90deg,#fffbeb,var(--card));border-color:#fcd34d}
+.pod.gold .pteam{color:#b45309}
+.pod.silver{border-left-color:#94a3b8;background:linear-gradient(90deg,#f8fafc,var(--card))}
+.pod.silver .pteam{color:#475467}
+.pod.bronze{border-left-color:#b45309;background:linear-gradient(90deg,#fff7ed,var(--card))}
+.pod.bronze .pteam{color:#9a3412}
+.pod.pending{border-left-style:dashed;border-left-color:var(--line);background:var(--card)}
+.pod.pending .pteam{color:var(--muted)}
+body.dark .pod.gold{background:linear-gradient(90deg,#422006,var(--card));border-color:#a16207}
+body.dark .pod.gold .pteam{color:#fbbf24}
+body.dark .pod.silver{background:linear-gradient(90deg,#1e293b,var(--card))}
+body.dark .pod.silver .pteam{color:#cbd5e1}
+body.dark .pod.bronze{background:linear-gradient(90deg,#431407,var(--card));border-color:#c2410c}
+body.dark .pod.bronze .pteam{color:#fdba74}
+.champ{font-size:22px;font-weight:900;text-align:center;padding:16px;border-radius:14px;background:#ecfdf3;color:#166534;margin-bottom:10px}
+body.dark .champ{background:#052e16;color:#86efac}
+/* ghi điểm */
+.modal-overlay{position:fixed;inset:0;background:#101828b3;display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(3px);overflow-y:auto}
+.modal{position:relative;width:100%;max-width:440px;height:100vh;height:100dvh;background:var(--card);box-shadow:0 24px 70px #0009;overflow:hidden;animation:pop .18s ease;margin:auto;display:flex;flex-direction:column}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:14px 18px;gap:8px}
+.modal-title{font-size:17px;font-weight:800;color:#fff;line-height:1.3}
+.modal-head button{width:38px;height:38px;padding:0;border-radius:10px;background:#ffffff2e;color:#fff;font-size:16px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.panels{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+@media (orientation:landscape){.panels{flex-direction:row}}
+@media (orientation:landscape) and (max-width:1000px){.modal{max-width:none}}
+.modal-hint{padding:9px 12px;text-align:center;font-size:12px;color:var(--muted);background:var(--soft);border-bottom:1px solid var(--line);line-height:1.45}
+.modal-hint b{color:var(--text)}
+.modal-hint.err{color:#b42318;font-weight:700;background:#fef2f2}
+body.dark .modal-hint.err{color:#fca5a5;background:#3b1515}
+.side-panel{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 14px;text-align:center;color:#fff;cursor:pointer;user-select:none;touch-action:manipulation;position:relative;overflow:hidden;min-height:0}
+.side-panel .lab{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;opacity:.78}
+.side-panel .pnames{font-size:clamp(19px,3vw,24px);font-weight:800;margin:6px 0 8px;line-height:1.25;overflow-wrap:anywhere;max-width:100%}
+.side-panel .bigscore{font-size:64px;font-weight:900;line-height:1;text-shadow:0 3px 12px #0005}
+.bigscore.pulse{animation:scorePulse .2s}
+@keyframes scorePulse{0%{transform:scale(1.3);color:#ffe24d}100%{transform:scale(1)}}
+.side-panel.flash{animation:flash .3s}
+@keyframes flash{0%{filter:brightness(1.5)}100%{filter:brightness(1)}}
+.side-panel .minus{position:absolute;top:8px;right:8px;width:30px;height:30px;font-size:18px;font-weight:900;border-radius:50%;color:#fff;border:1.5px solid #ffffff59;background:#ffffff33;padding:0;line-height:1;opacity:.9;z-index:2;display:flex;align-items:center;justify-content:center}
+.side-panel .tap-add{position:absolute;bottom:6px;right:16px;font-size:46px;font-weight:900;opacity:.15;line-height:1;pointer-events:none}
+.win-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;z-index:20;gap:8px;background:linear-gradient(160deg,#059669,#065f46);animation:fadeIn .2s;padding:20px}
+.win-trophy{font-size:56px}.win-title{font-size:24px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.win-score{font-size:42px;font-weight:900;letter-spacing:2px}.win-note{font-size:12px;opacity:.95;line-height:1.55}
+.win-cover .green{background:#fff;color:#065f46;font-size:15px;padding:11px 22px;margin-top:10px}
+.confirm-overlay{position:fixed;inset:0;background:#10182899;display:flex;align-items:center;justify-content:center;z-index:1100;padding:20px;animation:fadeIn .15s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.confirm-card{background:var(--card);border-radius:20px;padding:22px 20px 18px;width:100%;max-width:340px;text-align:center;box-shadow:0 24px 70px #0009;animation:pop .18s ease}
+.confirm-icon{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:var(--soft2);font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.confirm-title{font-size:17px;font-weight:800}.confirm-msg{font-size:14px;margin-top:6px}.confirm-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.confirm-actions{display:flex;gap:10px;margin-top:16px}.confirm-actions button{flex:1;padding:11px;font-size:14px}
+.admin-icon{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:var(--soft2);font-size:27px;display:flex;align-items:center;justify-content:center}
+.admin-pass{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font-size:20px;text-align:center;font-weight:800;letter-spacing:8px;margin-top:14px;outline:none;background:var(--input);color:var(--text);font-family:inherit}
+.admin-pass:focus{border-color:var(--accent)}
+.admin-err{color:#b42318;font-size:13px;font-weight:700;min-height:18px;margin-top:6px}
+body.dark .admin-err{color:#fca5a5}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.admin-pass.shake{animation:shake .3s;border-color:#b42318}
+@media(max-height:700px){.side-panel{padding:14px 10px}.side-panel .bigscore{font-size:46px}.side-panel .pnames{font-size:19px}}
+/* nhập tên lần đầu */
+.setup-overlay{position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:1300;overflow-y:auto;padding:24px 16px;display:flex;align-items:flex-start;justify-content:center;backdrop-filter:blur(5px)}
+.setup-overlay.hidden{display:none!important}
+.setup-card{width:100%;max-width:860px;background:var(--card);border-radius:22px;box-shadow:0 28px 80px #000a;margin:auto;overflow:hidden;animation:pop .2s ease;border:1px solid var(--line)}
+.setup-card.setup-loading{max-width:360px;padding:30px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.setup-spinner{width:36px;height:36px;border-radius:50%;border:4px solid var(--soft2);border-top-color:var(--accent);animation:spin .8s linear infinite;margin-bottom:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.setup-top{padding:22px 24px 16px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(5,150,105,.07))}
+.setup-kicker{font-size:11px;font-weight:900;letter-spacing:.12em;color:var(--accent);margin-bottom:5px}
+.setup-top h2{font-size:23px;margin:0 0 6px;line-height:1.25}
+.setup-top p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.setup-body{padding:18px 24px 22px}
+.setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.setup-team{border:1px solid var(--line);border-top:4px solid var(--tc);border-radius:14px;padding:12px;min-width:0;background:var(--card)}
+.setup-team-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:800}
+.setup-team-head .tname{font-size:15px}
+.setup-field{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-top:8px}
+.setup-field span{display:block;margin-bottom:4px}
+.setup-field input{display:block;width:100%;margin-top:4px;padding:10px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--input);color:var(--text);font:inherit;font-size:15px;font-weight:600;outline:none}
+.setup-field input:focus{border-color:var(--tc,var(--accent));box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.setup-err{color:#b42318;font-size:13px;font-weight:700;min-height:20px;margin-top:10px}
+body.dark .setup-err{color:#fca5a5}
+.setup-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.setup-actions .start-btn{padding:12px 20px;font-size:15px;font-weight:800}
+.setup-foot{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.55}
+/* toast + dark toggle */
+.toast{position:fixed;left:50%;bottom:24px;z-index:950;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#101828;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 12px 34px #0005;max-width:min(92vw,540px);text-align:center;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.dark-toggle{position:fixed;bottom:16px;right:16px;z-index:999;width:42px;height:42px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 12px #00000026;font-size:20px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
+.footer-note{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.7;padding:4px 4px 18px}
+.footer-note code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft2);padding:1px 5px;border-radius:5px}
+@media(max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){
+  .container{padding:14px 12px}
+  h1{font-size:24px}
+  .card{padding:13px;border-radius:14px}
+  .setup-overlay{padding:12px 10px}
+  .setup-top{padding:18px 16px 14px}.setup-top h2{font-size:20px}
+  .setup-body{padding:15px 16px 18px}
+  .setup-grid{grid-template-columns:1fr}
+  .round-title h3{font-size:15px}
+  .toast{bottom:70px}
+  .toolbar button{flex:1 1 auto}
+  table{min-width:0}
+  th,td{padding:8px 5px}
+  th{font-size:10.5px}
+  tbody td{font-size:12.5px}
+  th:nth-child(3),td:nth-child(3),th:nth-child(7),td:nth-child(7){display:none}
+  .wide-only{display:none}.compact-only{display:inline}
+  .team-cell{gap:5px}
+  .rank-num{width:23px;height:23px}
+  .qualify,.ticket{font-size:10.5px}
+  .tbl-wrap{overflow-x:visible}
+}
+@media(max-width:420px){.grid4{grid-template-columns:1fr}.pod .pscore{max-width:90px;white-space:normal}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{.dark-toggle,.score-btn,.admin-needed,.toolbar,.toast{display:none!important}.card{break-inside:avoid;box-shadow:none}body{background:#fff}.setup-overlay{display:none!important}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🏸 Giải cầu lông 4 đội</h1>
+  <div class="sub">4 đội A–D · 2 vận động viên/đội · mỗi trận 1 set đánh 21, chạm 25 · vòng tròn 6 trận · 2 đội đứng đầu vào chung kết</div>
+
+  <div class="format-bar" aria-label="Thể thức giải đấu">
+    <span class="chip">🏸 <b>4 đội A–D</b></span>
+    <span class="chip">👥 <b>2 VĐV/đội</b></span>
+    <span class="chip">🏁 <b>Đánh 21 · chạm 25</b></span>
+    <span class="chip">🔁 <b>6 trận vòng tròn</b></span>
+    <span class="chip">🥇 <b>Top 2 → Chung kết</b></span>
+  </div>
+  <div class="sync-line"><span class="sync-dot" id="syncDot"></span><span id="generatorStatus">Đang tải dữ liệu…</span></div>
+
+  <div class="card admin-needed" id="adminPanel">
+    <div class="gtitle">
+      <h2>🛠️ Quản trị giải đấu</h2>
+      <span class="small muted">Chế độ quản trị <code>?admin</code></span>
+    </div>
+    <div class="toolbar">
+      <button class="sm-btn" onclick="requestRename()">✏️ Sửa tên đội</button>
+      <button class="sm-btn danger" onclick="requestReset()">↺ Reset điểm</button>
+      <button class="sm-btn" onclick="exportData()">📥 Xuất dữ liệu</button>
+      <button class="sm-btn" onclick="window.print()">🖨️ In</button>
+    </div>
+  </div>
+
+  <section class="card" id="teamsCard">
+    <div class="gtitle">
+      <h2>👥 Đội hình thi đấu</h2>
+      <span class="small muted">Mỗi đội đánh đôi · 2 người/đội</span>
+    </div>
+    <div class="grid4" id="teams"></div>
+  </section>
+
+  <section class="card" id="standingsCard">
+    <div class="gtitle">
+      <h2>🏆 Bảng xếp hạng vòng tròn</h2>
+      <span class="pill" id="rrProgress">0/6 trận</span>
+    </div>
+    <div class="rule-note">Xếp hạng theo <b>số trận thắng</b> → <b>hiệu số điểm</b> → <b>tổng điểm ghi</b> → <b>đối đầu</b>. Hai đội đứng đầu vào <b>chung kết</b>; hai đội còn lại tranh <b>hạng 3–4</b>.</div>
+    <div class="tbl-wrap">
+      <table aria-label="Bảng xếp hạng vòng tròn">
+        <thead><tr><th>#</th><th>Đội</th><th class="num">Trận</th><th class="num">Thắng</th><th class="num">Hiệu số</th><th class="num">Điểm ghi</th><th class="num">Điểm mất</th><th>Suất</th></tr></thead>
+        <tbody id="standingsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid2 result-grid">
+    <section class="card result-card no-info mcard" id="finalCard">
+      <h2>🥇 Chung kết</h2>
+      <div id="finalBox"></div>
+    </section>
+    <section class="card result-card no-info mcard" id="bronzeCard">
+      <h2>🥉 Tranh giải ba tư</h2>
+      <div id="bronzeBox"></div>
+    </section>
+  </div>
+
+  <section class="card result-card no-info" id="podiumCard">
+    <h2>🏅 Kết quả chung cuộc</h2>
+    <div id="podiumBox"></div>
+  </section>
+
+  <section class="card" id="scheduleCard">
+    <div class="gtitle">
+      <h2>📅 Lịch vòng tròn</h2>
+      <span class="head-right">
+        <button class="sm-btn admin-needed" onclick="simulateAllScores()" title="Sinh tỉ số ngẫu nhiên cho toàn bộ giải (dùng để xem thử)">🎲 Giả lập tỉ số</button>
+      </span>
+    </div>
+    <div class="rule-note">Chia thành <b>3 lượt</b>, mỗi lượt <b>2 sân song song</b> — mỗi đội thi đấu đúng 1 trận/lượt và 3 trận vòng tròn. Mỗi trận gồm <b>1 set đánh 21, chạm 25</b>: chạm 21 và hơn đối thủ 2 điểm thì thắng; hòa 20–20 đánh tiếp đến khi hơn 2 điểm hoặc chạm 25. Bấm <b>🎯</b> để ghi điểm.</div>
+    <div id="schedule"></div>
+  </section>
+
+  <div class="footer-note">
+    💾 Kết quả được lưu tự động và đồng bộ khi có mạng.<br>
+    Quản trị viên mở trang với <code>?admin</code> để sửa tên đội hoặc reset điểm.
+  </div>
+</div>
+
+<button class="dark-toggle" id="darkToggle" onclick="toggleDark()" title="Chế độ tối/sáng" aria-label="Chế độ tối/sáng">🌙</button>
+<div class="setup-overlay hidden" id="setupOverlay" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== Thể thức giải =====
+   4 đội A, B, C, D — mỗi đội 2 người.
+   Vòng tròn một lượt: 6 trận, mỗi trận 1 set đánh 21, chạm 25.
+   Hết 6 trận: top 2 đá chung kết, 2 đội còn lại tranh hạng 3–4. */
+const WIN_LIMIT=21;
+const SCORE_CAP=25;
+const TIDS=["A","B","C","D"];
+const COLOR={A:"#dc2626",B:"#2563eb",C:"#ea580c",D:"#059669"};
+const ROUNDS=[
+  {n:1,matches:[{id:"AB",a:"A",b:"B",court:1},{id:"CD",a:"C",b:"D",court:2}]},
+  {n:2,matches:[{id:"AC",a:"A",b:"C",court:1},{id:"BD",a:"B",b:"D",court:2}]},
+  {n:3,matches:[{id:"AD",a:"A",b:"D",court:1},{id:"BC",a:"B",b:"C",court:2}]}
+];
+const RR_MATCHES=[];
+ROUNDS.forEach(r=>r.matches.forEach(m=>RR_MATCHES.push({id:m.id,a:m.a,b:m.b,court:m.court,round:r.n,stage:"rr",no:RR_MATCHES.length+1})));
+const RR_BY_ID={};RR_MATCHES.forEach(m=>RR_BY_ID[m.id]=m);
+
+const LS_KEY="aecaulong_state_v1";
+const RDB="aecaulong";
+const DELETE_GRACE=3500;
+const FIREBASE_CONFIG={apiKey:"AIzaSyAq9N2fkROcpKFcobgd2PFLvckljSkKaNY",databaseURL:"https://youcanseefuture.firebaseio.com",projectId:"youcanseefuture",authDomain:"youcanseefuture.firebaseapp.com",storageBucket:"youcanseefuture.firebasestorage.app",messagingSenderId:"456240353181",appId:"1:456240353181:web:c1e9fd6ccb3e4145302974"};
+const ADMIN_PASS="7722".split("").reverse().join("");
+
+let players=emptyPlayers();
+let results={};
+let metaAt=0;
+const localEditAt={};
+let remoteDB=null,remoteLoaded=false,remoteTimer=null;
+let setupUI=null;
+let adminAction=null;
+let toastTimer=null;
+let scoreUI=null,lastTap={a:0,b:0};
+
+/* ===== Tiện ích ===== */
+function emptyPlayers(){const p={};TIDS.forEach(t=>p[t]=["",""]);return p}
+function cleanText(v){return String(v==null?"":v).replace(/\s+/g," ").trim()}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function normalizePlayers(p){
+  if(!p||typeof p!=="object")return null;
+  const out={};
+  for(const t of TIDS){
+    if(!Array.isArray(p[t])||p[t].length<2)return null;
+    const a=cleanText(p[t][0]).slice(0,30),b=cleanText(p[t][1]).slice(0,30);
+    if(!a||!b)return null;
+    out[t]=[a,b];
+  }
+  return out;
+}
+function hasValidPlayers(p){return TIDS.every(t=>p&&Array.isArray(p[t])&&cleanText(p[t][0])&&cleanText(p[t][1]))}
+function teamLineupHtml(t){return (players[t]||[]).map(n=>esc(cleanText(n)||"Chưa có tên")).join(" + ")}
+function showToast(msg){
+  const el=document.getElementById("toast");if(!el)return;
+  el.textContent=msg;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200);
+}
+function hideToast(){
+  clearTimeout(toastTimer);
+  const el=document.getElementById("toast");if(el)el.classList.remove("show");
+}
+
+/* ===== Kết quả & xếp hạng ===== */
+function isKO(id){return id==="final"||id==="bronze"}
+function isSetWon(a,b){
+  const hi=Math.max(a,b),lo=Math.min(a,b);
+  return hi!==lo&&hi>=WIN_LIMIT&&(hi-lo>=2||hi>=SCORE_CAP);
+}
+/* Kết quả 21-20 đã chốt theo luật cũ trước khi cập nhật được giữ nguyên,
+   không tự mở lại các trận đã đấu xong. */
+function isLegacyWon(a,b){return a!==b&&(a===WIN_LIMIT||b===WIN_LIMIT)}
+function normalizeResultFor(id,v){
+  if(!v||typeof v!=="object")return null;
+  const a=Number(v.a),b=Number(v.b);
+  if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>SCORE_CAP||b>SCORE_CAP)return null;
+  if(a===SCORE_CAP&&b===SCORE_CAP)return null;
+  const n={a:a,b:b,done:isSetWon(a,b)||(v.done===true&&isLegacyWon(a,b)),t:Number(v.t)||0};
+  if(isKO(id)){
+    if(!TIDS.includes(v.ta)||!TIDS.includes(v.tb))return null;
+    n.ta=v.ta;n.tb=v.tb;
+  }
+  return n;
+}
+function isFinished(v){return !!(v&&v.done===true&&(isSetWon(v.a,v.b)||isLegacyWon(v.a,v.b)))}
+function rrDoneCount(){let n=0;for(const m of RR_MATCHES)if(isFinished(results[m.id]))n++;return n}
+function roundRobinDecided(){return rrDoneCount()===RR_MATCHES.length}
+function miniStats(teams){
+  const s={};teams.forEach(t=>s[t]={wins:0,diff:0,pf:0});
+  for(const m of RR_MATCHES){
+    if(!teams.includes(m.a)||!teams.includes(m.b))continue;
+    const v=results[m.id];if(!isFinished(v))continue;
+    s[m.a].pf+=v.a;s[m.b].pf+=v.b;
+    s[m.a].diff+=v.a-v.b;s[m.b].diff+=v.b-v.a;
+    if(v.a>v.b)s[m.a].wins++;else s[m.b].wins++;
+  }
+  return s;
+}
+function compareBase(x,y){return (y.wins-x.wins)||(y.diff-x.diff)||(y.pf-x.pf)}
+function standings(){
+  const list=TIDS.map(t=>({team:t,played:0,wins:0,losses:0,pf:0,pa:0,diff:0}));
+  const by={};list.forEach(x=>by[x.team]=x);
+  for(const m of RR_MATCHES){
+    const v=results[m.id];if(!isFinished(v))continue;
+    const a=by[m.a],b=by[m.b];
+    a.played++;b.played++;a.pf+=v.a;a.pa+=v.b;b.pf+=v.b;b.pa+=v.a;
+    if(v.a>v.b){a.wins++;b.losses++}else{b.wins++;a.losses++}
+  }
+  list.forEach(x=>x.diff=x.pf-x.pa);
+  const sorted=list.slice().sort((x,y)=>compareBase(x,y)||x.team.localeCompare(y.team));
+  const out=[];
+  for(let i=0;i<sorted.length;){
+    let j=i+1;while(j<sorted.length&&compareBase(sorted[i],sorted[j])===0)j++;
+    const group=sorted.slice(i,j);
+    if(group.length>1){
+      const mini=miniStats(group.map(x=>x.team));
+      group.sort((x,y)=>(mini[y.team].wins-mini[x.team].wins)||(mini[y.team].diff-mini[x.team].diff)||(mini[y.team].pf-mini[x.team].pf)||x.team.localeCompare(y.team));
+    }
+    out.push.apply(out,group);i=j;
+  }
+  return out;
+}
+function finalTeams(){if(!roundRobinDecided())return {a:null,b:null};const st=standings();return {a:st[0].team,b:st[1].team}}
+function bronzeTeams(){if(!roundRobinDecided())return {a:null,b:null};const st=standings();return {a:st[2].team,b:st[3].team}}
+function knockoutMatches(){
+  if(!roundRobinDecided())return [];
+  const f=finalTeams(),b=bronzeTeams();
+  return [
+    {id:"final",stage:"final",a:f.a,b:f.b,no:7,roundLabel:"Chung kết"},
+    {id:"bronze",stage:"bronze",a:b.a,b:b.b,no:8,roundLabel:"Tranh hạng 3–4"}
+  ];
+}
+function koTeamsOf(id){
+  if(!isKO(id)||!roundRobinDecided())return null;
+  return id==="final"?finalTeams():bronzeTeams();
+}
+function koWinner(id){
+  const m=knockoutMatches().find(x=>x.id===id);if(!m)return null;
+  const v=results[id];if(!isFinished(v))return null;
+  if(v.ta&&v.ta!==m.a)return null;if(v.tb&&v.tb!==m.b)return null;
+  const sa=v.a,sb=v.b;if(sa===sb)return null;
+  return {team:sa>sb?m.a:m.b,sa:sa,sb:sb,loser:sa>sb?m.b:m.a};
+}
+function finalWinner(){return koWinner("final")}
+function bronzeWinner(){return koWinner("bronze")}
+function findMatch(id){
+  if(RR_BY_ID[id])return RR_BY_ID[id];
+  return knockoutMatches().find(m=>m.id===id)||null;
+}
+function cleanupKO(){
+  let changed=false;
+  for(const id of ["final","bronze"]){
+    const v=results[id];if(!v)continue;
+    const t=koTeamsOf(id);
+    if(!t||v.ta!==t.a||v.tb!==t.b){removeResult(id);changed=true}
+  }
+  return changed;
+}
+function writeResultSafe(id,val){
+  if(isKO(id)){
+    const t=koTeamsOf(id);
+    if(t){val.ta=t.a;val.tb=t.b}
+  }
+  writeResult(id,val);
+}
+
+/* ===== Lưu trên máy & đồng bộ Firebase ===== */
+function serializeState(){return {ver:1,players:players,results:results,metaAt:metaAt}}
+function saveLocal(){
+  if(!hasValidPlayers(players))return;
+  try{localStorage.setItem(LS_KEY,JSON.stringify(serializeState()))}catch(_){}
+}
+function loadLocalState(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(LS_KEY)||"null");
+    if(!raw||typeof raw!=="object")return false;
+    const p=normalizePlayers(raw.players);if(!p)return false;
+    players=p;metaAt=Number(raw.metaAt)||0;
+    results={};
+    if(raw.results&&typeof raw.results==="object"){
+      for(const k in raw.results){
+        if(!RR_BY_ID[k]&&!isKO(k))continue;
+        const v=normalizeResultFor(k,raw.results[k]);if(v)results[k]=v;
+      }
+    }
+    return true;
+  }catch(_){return false}
+}
+function markLocal(id,t){
+  const prev=localEditAt[id]||0;
+  localEditAt[id]=t?Math.max(Number(t)||0,prev+1):Math.max(Date.now(),prev+1);
+}
+function writeResult(id,val){
+  results[id]=val;markLocal(id,val&&val.t);
+  saveLocal();
+  if(remoteDB)remoteDB.ref(RDB+"/results/"+id).set(val).catch(()=>setSync("error"));
+}
+function removeResult(id){
+  delete results[id];markLocal(id);
+  saveLocal();
+  if(remoteDB)remoteDB.ref(RDB+"/results/"+id).remove().catch(()=>setSync("error"));
+}
+function mergeResults(remoteRaw){
+  const remote={};
+  for(const k in remoteRaw||{}){
+    if(!RR_BY_ID[k]&&!isKO(k))continue;
+    const n=normalizeResultFor(k,remoteRaw[k]);if(n)remote[k]=n;
+  }
+  const now=Date.now();
+  for(const k in remote){
+    const rv=remote[k],le=localEditAt[k]||0;
+    if(rv.t>=le)results[k]=rv;
+  }
+  for(const k in results){
+    if(!(k in remote)&&(now-(localEditAt[k]||0))>DELETE_GRACE)delete results[k];
+  }
+}
+function syncOpenModalFromRemote(){
+  if(!scoreUI)return;
+  const up=results[scoreUI.id];
+  if(!up){
+    scoreUI.a=0;scoreUI.b=0;scoreUI.ended=false;
+    updateScoreUI();resetScoreHint();return;
+  }
+  if(scoreUI.lastEdit&&(up.t||0)<scoreUI.lastEdit)return;
+  scoreUI.a=Number(up.a);scoreUI.b=Number(up.b);scoreUI.ended=isFinished(up);
+  updateScoreUI();resetScoreHint();
+}
+function applyRemoteData(v){
+  if(!v||typeof v!=="object")return;
+  const rp=normalizePlayers(v.players),rm=Number(v.metaAt)||0;
+  if(rp&&(!hasValidPlayers(players)||rm>=metaAt)){players=rp;metaAt=rm}
+  if(v.results&&typeof v.results==="object")mergeResults(v.results);
+  saveLocal();
+  syncOpenModalFromRemote();
+  renderAll();
+}
+function setSync(state){
+  const dot=document.getElementById("syncDot"),txt=document.getElementById("generatorStatus");
+  const msg={connecting:"Đang kết nối đám mây…",online:"Đã đồng bộ đám mây",local:"Lưu tự động trên thiết bị này",error:"Mất kết nối đám mây — điểm vẫn được lưu trên thiết bị này"};
+  if(dot)dot.className="sync-dot "+state;
+  if(txt)txt.textContent=msg[state]||msg.local;
+}
+function setupRemote(){
+  try{
+    if(typeof firebase!=="undefined"&&firebase.apps){
+      if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+      remoteDB=firebase.database();
+    }
+  }catch(_){remoteDB=null}
+  if(!remoteDB){remoteLoaded=true;setSync("local");afterRemoteState();return}
+  setSync("connecting");
+  remoteTimer=setTimeout(function(){
+    if(remoteLoaded)return;
+    remoteLoaded=true;setSync("error");afterRemoteState();
+  },4500);
+  remoteDB.ref(RDB).on("value",function(snap){
+    remoteLoaded=true;clearTimeout(remoteTimer);
+    const val=snap.val();
+    setSync("online");
+    if(val)applyRemoteData(val);
+    else if(hasValidPlayers(players))remoteDB.ref(RDB).set(serializeState()).catch(()=>setSync("error"));
+    afterRemoteState();
+  },function(){
+    remoteLoaded=true;clearTimeout(remoteTimer);
+    setSync("error");afterRemoteState();
+  });
+}
+function afterRemoteState(){
+  if(!hasValidPlayers(players)){
+    if(setupUI===null||setupUI==="loading")showSetupForm("first");
+  }else if(setupUI==="loading"||setupUI==="first"){
+    closeSetupOverlay();
+  }
+}
+
+/* ===== Form nhập tên lần đầu / sửa tên ===== */
+function setPageInert(on){
+  const c=document.querySelector(".container");
+  if(c){if(on)c.setAttribute("inert","");else c.removeAttribute("inert")}
+}
+function showLoadingOverlay(){
+  setupUI="loading";
+  const ov=document.getElementById("setupOverlay");if(!ov)return;
+  ov.innerHTML='<div class="setup-card setup-loading"><div class="setup-spinner"></div><b>Đang tải dữ liệu giải đấu…</b><span class="small muted">Kiểm tra đội hình đã lưu</span></div>';
+  ov.classList.remove("hidden");document.body.style.overflow="hidden";setPageInert(true);
+}
+function showSetupForm(mode){
+  setupUI=mode;
+  hideToast();
+  const editing=mode==="edit";
+  const ov=document.getElementById("setupOverlay");if(!ov)return;
+  const fields=TIDS.map(t=>`<div class="setup-team" style="--tc:${COLOR[t]}">
+      <div class="setup-team-head"><span class="tbadge" style="background:${COLOR[t]}">${t}</span><span class="tname">Đội ${t}</span></div>
+      ${[0,1].map(i=>`<label class="setup-field"><span>Người ${i+1}</span><input type="text" id="setup_${t}_${i}" name="${t}${i}" value="${esc(players[t]&&players[t][i]||"")}" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nhập tên VĐV ${i+1}"></label>`).join("")}
+    </div>`).join("");
+  ov.innerHTML=`<div class="setup-card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="setup-top">
+      <div class="setup-kicker">GIẢI CẦU LÔNG 4 ĐỘI</div>
+      <h2 id="setupTitle">${editing?"✏️ Sửa tên vận động viên":"🏸 Chia đội — nhập tên vận động viên"}</h2>
+      <p>${editing?"Đổi tên VĐV — lịch thi đấu và kết quả hiện có được giữ nguyên.":"Mỗi đội gồm <b>2 người</b>. Nhập đủ tên cho 4 đội A, B, C, D để bắt đầu giải đấu."}</p>
+    </div>
+    <div class="setup-body">
+      <form id="setupForm" onsubmit="submitSetup(event)" novalidate>
+        <div class="setup-grid">${fields}</div>
+        <div class="setup-err" id="setupErr" role="alert"></div>
+        <div class="setup-actions">
+          ${editing?'<button type="button" class="secondary" onclick="closeSetupOverlay()">Hủy</button>':""}
+          <button type="submit" class="start-btn">${editing?"💾 Lưu thay đổi":"Bắt đầu giải đấu →"}</button>
+        </div>
+      </form>
+      <div class="setup-foot">${editing?"Tên mới sẽ cập nhật ngay trên bảng xếp hạng, lịch thi đấu và kết quả chung cuộc.":"Sau khi lưu: vòng tròn gồm 6 trận, mỗi trận 1 set đánh 21, chạm 25. Hết vòng tròn, 2 đội đứng đầu vào chung kết và 2 đội còn lại tranh hạng 3–4."}</div>
+    </div>
+  </div>`;
+  ov.classList.remove("hidden");document.body.style.overflow="hidden";setPageInert(true);
+  const first=ov.querySelector("input");if(first)first.focus();
+}
+function closeSetupOverlay(){
+  const ov=document.getElementById("setupOverlay");if(!ov)return;
+  ov.classList.add("hidden");ov.innerHTML="";
+  setupUI=null;setPageInert(false);
+  document.body.style.overflow=scoreUI?"hidden":"";
+}
+function submitSetup(e){
+  e.preventDefault();
+  const editing=setupUI==="edit"&&hasValidPlayers(players);
+  const err=document.getElementById("setupErr");
+  const next=emptyPlayers();
+  for(const t of TIDS)for(let i=0;i<2;i++){
+    const inp=document.getElementById("setup_"+t+"_"+i);
+    next[t][i]=cleanText(inp?inp.value:"").slice(0,30);
+  }
+  for(const t of TIDS){
+    if(!next[t][0]||!next[t][1]){
+      if(err)err.textContent="Vui lòng nhập đủ 8 tên — mỗi đội cần tên của 2 người.";
+      const empty=document.getElementById("setup_"+t+(next[t][0]?"_1":"_0"));if(empty)empty.focus();return;
+    }
+    if(next[t][0].toLocaleLowerCase("vi")===next[t][1].toLocaleLowerCase("vi")){
+      if(err)err.textContent="Hai người của đội "+t+" cần có tên khác nhau.";
+      return;
+    }
+  }
+  players=next;metaAt=Date.now();
+  if(!editing){results={};for(const k in localEditAt)delete localEditAt[k]}
+  saveLocal();
+  if(remoteDB){
+    if(editing)remoteDB.ref(RDB).update({players:players,metaAt:metaAt}).catch(()=>setSync("error"));
+    else remoteDB.ref(RDB).set(serializeState()).catch(()=>setSync("error"));
+  }
+  closeSetupOverlay();renderAll();
+  showToast(editing?"Đã lưu tên vận động viên.":"Đã tạo giải đấu — chúc các đội thi đấu vui vẻ!");
+}
+function openNamesEditor(){
+  if(!hasValidPlayers(players)){showSetupForm("first");return}
+  showSetupForm("edit");
+}
+
+/* ===== Render ===== */
+function renderTeams(){
+  const el=document.getElementById("teams");if(!el)return;
+  el.innerHTML=TIDS.map(t=>{
+    const c=COLOR[t],p=players[t]||["",""];
+    return `<div class="team" style="border-left-color:${c}">
+      <div class="team-head"><div class="team-head-left"><span class="tbadge" style="background:${c}">${t}</span><span class="tname">Đội ${t}</span></div><span class="tmeta">2 VĐV</span></div>
+      ${p.map((n,i)=>`<div class="prow"><span class="posbadge">VĐV ${i+1}</span><span class="pname2">${esc(n||"Chưa nhập tên")}</span></div>`).join("")}
+    </div>`;
+  }).join("");
+}
+function renderStandings(){
+  const body=document.getElementById("standingsBody");if(!body)return;
+  const st=standings(),done=rrDoneCount(),complete=roundRobinDecided();
+  const prog=document.getElementById("rrProgress");
+  if(prog){prog.textContent=done+"/6 trận"+(complete?" · Đã xong":"");prog.classList.toggle("done",complete)}
+  body.innerHTML=st.map((x,i)=>{
+    const rank=i+1;
+    const diffTxt=(x.diff>0?"+":"")+x.diff;
+    const diffCls=x.diff>0?"diff-plus":(x.diff<0?"diff-minus":"");
+    return `<tr class="${i<2?"qual-row":""} ${i===2?"cut-row":""}">
+      <td><span class="rank-num">${rank}</span></td>
+      <td><span class="team-cell"><span class="tbadge" style="background:${COLOR[x.team]};width:24px;height:24px;font-size:12px">${x.team}</span><b>Đội ${x.team}</b></span></td>
+      <td class="num">${x.played}</td>
+      <td class="num">${x.wins}</td>
+      <td class="num ${diffCls}">${diffTxt}</td>
+      <td class="num">${x.pf}</td>
+      <td class="num">${x.pa}</td>
+      <td>${i<2?`<span class="qualify${complete?"":" tentative"}"><span class="wide-only">${complete?"Vào chung kết":"Tạm vào chung kết"}</span><span class="compact-only">${complete?"Vào CK":"Tạm top 2"}</span></span>`:`<span class="ticket"><span class="wide-only">Tranh hạng 3–4</span><span class="compact-only">Hạng 3–4</span></span>`}</td>
+    </tr>`;
+  }).join("");
+}
+function resultIsFinished(id){return isFinished(results[id])}
+function scoreCells(id){
+  const v=results[id];
+  const has=!!v;
+  const done=has&&resultIsFinished(id);
+  let sa="–",sb="–",ca="gscore",cb="gscore";
+  if(has){
+    sa=v.a;sb=v.b;
+    if(done){if(v.a>v.b)cb+=" lose";else if(v.b>v.a)ca+=" lose"}
+    else{ca+=" live";cb+=" live"}
+  }
+  return {has:has,done:done,sa:sa,sb:sb,ca:ca,cb:cb};
+}
+function scoreButton(id,label){
+  return `<button type="button" class="score-btn" onclick="openScoreModal('${id}')" title="${esc(label)}" aria-label="${esc(label)}">🎯</button>`;
+}
+function renderSchedule(){
+  const el=document.getElementById("schedule");if(!el)return;
+  if(!hasValidPlayers(players)){el.innerHTML='<div class="muted">Đang tải lịch thi đấu…</div>';return}
+  el.innerHTML=ROUNDS.map(r=>{
+    const cards=r.matches.map(m=>{
+      const cA=COLOR[m.a],cB=COLOR[m.b];
+      const s=scoreCells(m.id);
+      const status=s.done?'<span class="status-pill done">✓ Hoàn tất</span>':(s.has?'<span class="status-pill live">Đang đấu</span>':'<span class="status-pill">Chưa đấu</span>');
+      const label=s.done?"Sửa điểm trận đội "+m.a+" gặp đội "+m.b:"Ghi điểm trận đội "+m.a+" gặp đội "+m.b;
+      return `<div class="card mcard" style="border-left-color:${cA};margin:0">
+        <div class="round-title">
+          <h3><span class="rnum">SÂN ${m.court}</span><b style="color:${cA}">Đội ${m.a}</b><span class="vs">vs</span><b style="color:${cB}">Đội ${m.b}</b></h3>
+          ${status}
+        </div>
+        <div class="games"><div class="game-row">
+          <div class="gline1">
+            <span class="gscorewrap"><span class="${s.ca}">${s.sa}</span><span class="gdash">-</span><span class="${s.cb}">${s.sb}</span></span>
+            ${scoreButton(m.id,label)}
+          </div>
+          <div class="gline2">
+            <span class="pairname" style="color:${cA}">${teamLineupHtml(m.a)}</span>
+            <span class="pairname r" style="color:${cB}">${teamLineupHtml(m.b)}</span>
+          </div>
+        </div></div>
+      </div>`;
+    }).join("");
+    return `<div class="round-block">
+      <div class="round-head"><span class="rnum">LƯỢT ${r.n}</span><span class="small muted">2 sân song song · mỗi đội đánh 1 trận</span></div>
+      <div class="grid2">${cards}</div>
+    </div>`;
+  }).join("");
+}
+function koCard(m,tag){
+  const cA=COLOR[m.a],cB=COLOR[m.b];
+  const s=scoreCells(m.id);
+  const win=koWinner(m.id);
+  const label=s.done?"Sửa điểm trận "+m.roundLabel:"Ghi điểm trận "+m.roundLabel;
+  return `<div class="mcard" style="border-left:5px solid ${cA};padding-left:11px">
+    <div class="round-title">
+      <h3><span class="rnum" style="background:${tag==="CK"?"#b45309":"#0891b2"}">${tag==="CK"?"CK":"HẠNG 3–4"}</span><b style="color:${cA}">Đội ${m.a}</b><span class="vs">vs</span><b style="color:${cB}">Đội ${m.b}</b></h3>
+      ${s.done?'<span class="status-pill done">✓ Hoàn tất</span>':(s.has?'<span class="status-pill live">Đang đấu</span>':'<span class="status-pill">Chưa đấu</span>')}
+    </div>
+    <div class="games"><div class="game-row">
+      <div class="gline1">
+        <span class="gscorewrap"><span class="${s.ca}">${s.sa}</span><span class="gdash">-</span><span class="${s.cb}">${s.sb}</span></span>
+        ${scoreButton(m.id,label)}
+      </div>
+      <div class="gline2">
+        <span class="pairname" style="color:${cA}">${teamLineupHtml(m.a)}</span>
+        <span class="gdash">vs</span>
+        <span class="pairname r" style="color:${cB}">${teamLineupHtml(m.b)}</span>
+      </div>
+    </div></div>
+    ${win?`<div class="qualify win-line">🎉 Đội ${win.team} thắng (${win.sa} - ${win.sb})</div>`:""}
+  </div>`;
+}
+function renderFinal(){
+  const box=document.getElementById("finalBox");if(!box)return;
+  if(!roundRobinDecided()){box.innerHTML='<div class="result-pending">Đang chờ kết quả vòng tròn.</div>';return}
+  const m=knockoutMatches().find(x=>x.id==="final");
+  box.innerHTML=m?koCard(m,"CK"):'<div class="result-pending">Chưa xác định được 2 đội vào chung kết.</div>';
+}
+function renderBronze(){
+  const box=document.getElementById("bronzeBox");if(!box)return;
+  if(!roundRobinDecided()){box.innerHTML='<div class="result-pending">Đang chờ kết quả vòng tròn.</div>';return}
+  const m=knockoutMatches().find(x=>x.id==="bronze");
+  box.innerHTML=m?koCard(m,"H3"):'<div class="result-pending">Chưa xác định được 2 đội tranh hạng 3–4.</div>';
+}
+function podRow(cls,medal,rank,team,scoreTxt){
+  if(!team)return "";
+  return `<div class="pod ${cls}">
+    <span class="medal">${medal}</span>
+    <div class="pbody"><div class="prank">${rank}</div><div class="pteam" style="color:${COLOR[team]||"var(--text)"}">Đội ${team}</div><div class="pnames">${teamLineupHtml(team)}</div></div>
+    ${scoreTxt?`<span class="pscore">${scoreTxt}</span>`:""}
+  </div>`;
+}
+function pendingPod(cls,medal,rank,names){
+  return `<div class="pod ${cls} pending"><span class="medal">${medal}</span><div class="pbody"><div class="prank">${rank}</div><div class="pteam">Chưa xác định</div><div class="pnames">${names}</div></div></div>`;
+}
+function teamScore(team,side,sa,sb){return team===side.a?sa+" - "+sb:sb+" - "+sa}
+function renderPodium(){
+  const box=document.getElementById("podiumBox");if(!box)return;
+  if(!roundRobinDecided()){
+    box.innerHTML='<div class="result-pending">Đang chờ kết quả vòng tròn — sau 6 trận, 2 đội đứng đầu vào chung kết và 2 đội còn lại tranh hạng 3–4.</div>';return;
+  }
+  const f=finalTeams(),br=bronzeTeams();
+  const w=finalWinner(),bw=bronzeWinner();
+  let r1,r2;
+  if(w){
+    const lose=w.team===f.a?f.b:f.a;
+    r1=podRow("gold","🏆","Vô địch",w.team,"thắng CK "+teamScore(w.team,f,w.sa,w.sb));
+    r2=podRow("silver","🥈","Hạng nhì",lose,teamScore(lose,f,w.sa,w.sb)+" · thua CK");
+  }else{
+    r1=pendingPod("gold","🏆","Vô địch","Chung kết: Đội "+f.a+" vs Đội "+f.b);
+    r2=pendingPod("silver","🥈","Hạng nhì","Đội thua chung kết");
+  }
+  let r3,r4;
+  if(bw){
+    const lose4=bw.team===br.a?br.b:br.a;
+    r3=podRow("bronze","🥉","Hạng ba",bw.team,"thắng tranh hạng 3–4 "+teamScore(bw.team,br,bw.sa,bw.sb));
+    r4=podRow("","4️⃣","Hạng tư",lose4,teamScore(lose4,br,bw.sa,bw.sb)+" · thua tranh hạng 3–4");
+  }else{
+    r3=pendingPod("bronze","🥉","Hạng ba","Tranh hạng 3–4: Đội "+br.a+" vs Đội "+br.b);
+    r4=pendingPod("","4️⃣","Hạng tư","Đội thua trận tranh hạng 3–4");
+  }
+  box.innerHTML=`<div class="podium">${r1}${r2}${r3}${r4}</div>`;
+}
+function renderAll(){
+  cleanupKO();
+  const showResults=roundRobinDecided();
+  document.querySelectorAll(".result-card").forEach(el=>el.classList.toggle("no-info",!showResults));
+  renderTeams();renderStandings();renderSchedule();renderFinal();renderBronze();renderPodium();
+}
+
+/* ===== Ghi điểm (modal) ===== */
+function openScoreModal(gameId){
+  const m=findMatch(gameId);if(!m)return;
+  if(scoreUI)closeScoreModal();
+  const prev=results[gameId];
+  if(isFinished(prev)){confirmEditDone(gameId);return}
+  openScoreModalNow(gameId);
+}
+function confirmEditDone(gameId){
+  const m=findMatch(gameId);if(!m)return;
+  const v=results[gameId]||{};
+  const cA=COLOR[m.a],cB=COLOR[m.b];
+  const old=document.createElement("div");
+  old.className="confirm-overlay";old.id="editDoneOverlay";
+  old.onclick=function(e){if(e.target===old)closeEditDone()};
+  old.innerHTML=`<div class="confirm-card" role="dialog" aria-modal="true">
+    <div class="confirm-icon" style="background:#fffbeb;color:#b45309">⚠️</div>
+    <div class="confirm-title">Trận đấu đã kết thúc</div>
+    <div class="confirm-msg">Bạn muốn <b>sửa lại điểm</b> của trận này phải không?</div>
+    <div style="margin:12px 0;font-size:15px">
+      <div style="color:${cA};font-weight:700">${teamLineupHtml(m.a)}</div>
+      <div style="font-size:26px;font-weight:900;margin:2px 0">${v.a} <span style="color:var(--muted)">-</span> ${v.b}</div>
+      <div style="color:${cB};font-weight:700">${teamLineupHtml(m.b)}</div>
+    </div>
+    <div class="confirm-sub">Kết quả cũ sẽ được ghi đè nếu bạn sửa</div>
+    <div class="confirm-actions">
+      <button type="button" class="secondary" onclick="closeEditDone()">Hủy</button>
+      <button type="button" onclick="proceedEditDone('${gameId}')">Sửa điểm</button>
+    </div>
+  </div>`;
+  document.body.appendChild(old);
+}
+function closeEditDone(){const el=document.getElementById("editDoneOverlay");if(el)el.remove()}
+function proceedEditDone(gameId){closeEditDone();openScoreModalNow(gameId)}
+function openScoreModalNow(gameId){
+  const m=findMatch(gameId);if(!m)return;
+  hideToast();
+  const ko=isKO(gameId);
+  const aPair=(players[m.a]||[]).slice(),bPair=(players[m.b]||[]).slice();
+  const cur=results[gameId];
+  const va=cur?Number(cur.a):0,vb=cur?Number(cur.b):0;
+  const cA=COLOR[m.a],cB=COLOR[m.b];
+  const headLabel=ko?(gameId==="final"?"🏆 CHUNG KẾT":"🥉 TRANH HẠNG 3–4"):`Lượt ${m.round} · Sân ${m.court}`;
+  const ov=document.createElement("div");
+  ov.className="modal-overlay";ov.id="scoreOverlay";
+  ov.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Ghi điểm">
+    <div class="modal-head" style="background:linear-gradient(135deg,${cA},${cB})">
+      <div class="modal-title">🎯 Ghi điểm · ${headLabel}</div>
+      <span class="head-right"><button type="button" onclick="closeScoreModal()" aria-label="Đóng" title="Đóng">✕</button></span>
+    </div>
+    <div class="modal-hint" id="scoreHint">🏁 Đánh <b>${WIN_LIMIT}</b>, chạm <b>${SCORE_CAP}</b> · chạm 21 và hơn 2 điểm là thắng · hòa 20–20 đánh tiếp tới 25 · chạm nửa bên để cộng điểm, nút − khi bấm nhầm</div>
+    <div class="panels">
+      <div class="side-panel" style="background:${cA}" data-side="a" onclick="scoreTap('a')">
+        <button type="button" class="minus" title="Trừ 1 điểm" aria-label="Trừ 1 điểm cho đội ${m.a}" onclick="event.stopPropagation();confirmMinus('a')">−</button>
+        <div class="lab">Đội ${m.a}${ko?" · Cả đội":""}</div>
+        <div class="pnames">${teamLineupHtml(m.a)}</div>
+        <div class="bigscore" id="scoreA">${va}</div>
+        <span class="tap-add">+</span>
+      </div>
+      <div class="side-panel" style="background:${cB}" data-side="b" onclick="scoreTap('b')">
+        <button type="button" class="minus" title="Trừ 1 điểm" aria-label="Trừ 1 điểm cho đội ${m.b}" onclick="event.stopPropagation();confirmMinus('b')">−</button>
+        <div class="lab">Đội ${m.b}${ko?" · Cả đội":""}</div>
+        <div class="pnames">${teamLineupHtml(m.b)}</div>
+        <div class="bigscore" id="scoreB">${vb}</div>
+        <span class="tap-add">+</span>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  document.body.style.overflow="hidden";
+  setPageInert(true);
+  scoreUI={id:gameId,overlay:ov,confirmOv:null,ended:!!(cur&&isFinished(cur)),a:va,b:vb,aPair:aPair,bPair:bPair,lastEdit:0};
+  resetScoreHint();
+}
+const SCORE_HINT_DEFAULT='🏁 Đánh <b>'+WIN_LIMIT+'</b>, chạm <b>'+SCORE_CAP+'</b> · chạm 21 và hơn 2 điểm là thắng · hòa 20–20 đánh tiếp tới 25 · chạm nửa bên để cộng điểm, nút − khi bấm nhầm';
+function resetScoreHint(){
+  const h=document.getElementById("scoreHint");if(!h)return;
+  h.classList.remove("err");h.innerHTML=SCORE_HINT_DEFAULT;
+}
+function setScoreHint(msg){
+  const h=document.getElementById("scoreHint");if(!h)return;
+  h.classList.add("err");h.textContent=msg;
+}
+function updateScoreUI(){
+  if(!scoreUI)return;
+  const ea=document.getElementById("scoreA"),eb=document.getElementById("scoreB");
+  if(ea)ea.textContent=scoreUI.a;if(eb)eb.textContent=scoreUI.b;
+}
+function scoreTap(side){
+  const now=Date.now();
+  if(now-lastTap[side]<120)return;
+  lastTap[side]=now;scoreAdjust(side,1);
+}
+function confirmMinus(side){
+  if(!scoreUI||scoreUI[side]<=0)return;
+  const nm=(side==="a"?scoreUI.aPair:scoreUI.bPair).map(esc).join(" + ");
+  const ov=document.createElement("div");
+  ov.className="confirm-overlay";
+  ov.onclick=function(e){if(e.target===ov)closeConfirm()};
+  ov.innerHTML=`<div class="confirm-card" role="dialog" aria-modal="true">
+    <div class="confirm-icon">−</div>
+    <div class="confirm-title">Trừ điểm?</div>
+    <div class="confirm-msg">Trừ 1 điểm cho <b>${nm}</b>?</div>
+    <div class="confirm-sub">Chỉ dùng khi bấm nhầm điểm</div>
+    <div class="confirm-actions">
+      <button type="button" class="secondary" onclick="closeConfirm()">Hủy</button>
+      <button type="button" class="danger" onclick="minusConfirmed('${side}')">Trừ 1 điểm</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);scoreUI.confirmOv=ov;
+}
+function minusConfirmed(side){closeConfirm();scoreAdjust(side,-1)}
+function closeConfirm(){if(scoreUI&&scoreUI.confirmOv){scoreUI.confirmOv.remove();scoreUI.confirmOv=null}}
+function scoreAdjust(side,delta){
+  if(!scoreUI)return;
+  const other=side==="a"?"b":"a";
+  let n=scoreUI[side]+delta;
+  if(n>SCORE_CAP)n=SCORE_CAP;if(n<0)n=0;
+  if(n===scoreUI[side])return;
+  if(delta>0&&n===SCORE_CAP&&scoreUI[other]===SCORE_CAP){
+    setScoreHint("Không thể để hòa 25–25. Hãy trừ điểm đội đang dẫn trước.");
+    return;
+  }
+  resetScoreHint();
+  const wasEnded=scoreUI.ended;
+  scoreUI[side]=n;
+  const el=document.getElementById("score"+(side==="a"?"A":"B"));
+  if(el){el.textContent=n;el.classList.remove("pulse");void el.offsetWidth;el.classList.add("pulse")}
+  const panel=document.querySelector('[data-side="'+side+'"]');
+  if(panel){panel.classList.remove("flash");void panel.offsetWidth;panel.classList.add("flash")}
+  scoreUI.ended=isSetWon(scoreUI.a,scoreUI.b);
+  autoSaveResult();
+  if(scoreUI.ended&&!wasEnded)showWinBanner(side);
+}
+function autoSaveResult(){
+  if(!scoreUI)return;
+  const val={a:scoreUI.a,b:scoreUI.b,done:scoreUI.ended,t:Date.now()};
+  scoreUI.lastEdit=val.t;
+  writeResultSafe(scoreUI.id,val);
+  renderAll();
+}
+function showWinBanner(winner){
+  if(!scoreUI)return;
+  const m=findMatch(scoreUI.id);if(!m)return;
+  const wTeam=winner==="a"?m.a:m.b;
+  const nm=(winner==="a"?scoreUI.aPair:scoreUI.bPair).map(esc).join(" + ");
+  const s=scoreUI.a+" - "+scoreUI.b;
+  let trophy="🎉",note="Đánh 21, chạm 25 — trận đấu đã kết thúc và được lưu.";
+  let bigWin=false;
+  if(scoreUI.id==="final"){trophy="🏆";note="ĐỘI "+wTeam+" VÔ ĐỊCH GIẢI ĐẤU!";bigWin=true}
+  else if(scoreUI.id==="bronze"){trophy="🥉";note="ĐỘI "+wTeam+" GIÀNH HẠNG BA!";bigWin=true}
+  else if(roundRobinDecided()){note="Vòng tròn đã đủ 6 trận — chung kết và tranh hạng 3–4 đã sẵn sàng!"}
+  const modal=document.querySelector("#scoreOverlay .modal");if(!modal)return;
+  const cover=document.createElement("div");
+  cover.className="win-cover";
+  cover.innerHTML=`<div class="win-trophy">${trophy}</div><div class="win-title">${nm} THẮNG!</div><div class="win-score">${s}</div><div class="win-note">${note}</div><button type="button" class="green" onclick="closeScoreModal()">✅ Đóng</button>`;
+  modal.appendChild(cover);
+  if(typeof confetti!=="undefined"){
+    try{
+      const c=COLOR[wTeam]||"#2563eb";
+      confetti({particleCount:120,spread:80,origin:{y:.6},colors:[c,"#fbbf24","#fff"]});
+      setTimeout(()=>confetti({particleCount:80,spread:120,origin:{y:.3,x:.3},colors:[c,"#fbbf24","#fff"]}),200);
+      setTimeout(()=>confetti({particleCount:80,spread:120,origin:{y:.3,x:.7},colors:[c,"#fbbf24","#fff"]}),400);
+      if(bigWin){
+        setTimeout(()=>confetti({particleCount:200,spread:160,origin:{y:.5},colors:["#fbbf24","#f59e0b","#fff",c]}),700);
+        setTimeout(()=>confetti({particleCount:160,spread:200,origin:{y:.2},colors:["#fbbf24","#f59e0b","#fff",c]}),1200);
+      }
+    }catch(_){}
+  }
+}
+function closeScoreModal(){
+  closeConfirm();
+  if(scoreUI&&scoreUI.overlay)scoreUI.overlay.remove();
+  scoreUI=null;
+  setPageInert(!!setupUI);
+  document.body.style.overflow=setupUI?"hidden":"";
+}
+
+/* ===== Admin ===== */
+function requestRename(){openAdminModal("rename","Sửa tên vận động viên","Nhập mật khẩu quản trị viên để đổi tên các VĐV (giữ nguyên kết quả)")}
+function requestReset(){openAdminModal("reset","Reset điểm","Nhập mật khẩu quản trị viên để xoá toàn bộ kết quả (giữ nguyên tên đội)")}
+function openAdminModal(act,title,msg){
+  adminAction=act;closeAdmin();hideToast();
+  const ov=document.createElement("div");
+  ov.className="confirm-overlay";ov.id="adminOverlay";
+  ov.onclick=function(e){if(e.target===ov)closeAdmin()};
+  ov.innerHTML=`<div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="admin-icon">🔒</div>
+    <div class="confirm-title" id="adminTitle">${esc(title)}</div>
+    <div class="confirm-msg">Chức năng này cần quyền <b>Admin</b>.</div>
+    <div class="confirm-sub">${esc(msg)}</div>
+    <input type="password" id="adminPass" class="admin-pass" placeholder="••••" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" aria-label="Mật khẩu quản trị">
+    <div id="adminErr" class="admin-err" role="alert"></div>
+    <div class="confirm-actions">
+      <button type="button" class="secondary" onclick="closeAdmin()">Hủy</button>
+      <button type="button" class="danger" onclick="submitAdmin()">Xác nhận</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  const inp=ov.querySelector("#adminPass");
+  if(inp){inp.addEventListener("keydown",e=>{if(e.key==="Enter")submitAdmin()});try{inp.focus();inp.select()}catch(_){}}
+}
+function closeAdmin(){const el=document.getElementById("adminOverlay");if(el)el.remove()}
+function submitAdmin(){
+  const inp=document.getElementById("adminPass"),err=document.getElementById("adminErr");if(!inp)return;
+  if(inp.value.replace(/\D/g,"")===ADMIN_PASS){
+    closeAdmin();
+    if(adminAction==="reset")resetAll();
+    else if(adminAction==="rename")openNamesEditor();
+  }else{
+    if(err)err.textContent="❌ Sai mật khẩu! Vui lòng thử lại.";
+    inp.value="";inp.focus();inp.classList.add("shake");setTimeout(()=>inp.classList.remove("shake"),350);
+  }
+}
+function resetAll(){
+  for(const k of Object.keys(results))removeResult(k);
+  // phòng trường hợp remote còn key mà local không có: xoá cả nhánh kết quả
+  if(remoteDB)remoteDB.ref(RDB+"/results").remove().catch(()=>setSync("error"));
+  renderAll();showToast("Đã xoá toàn bộ kết quả — giữ nguyên đội hình.");
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify({app:"aecaulong",exportedAt:new Date().toISOString(),players:players,results:results,metaAt:metaAt},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="aecaulong-4doi.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+/* ===== Giả lập tỉ số (chỉ admin) ===== */
+function randomSimScore(){
+  let w,l;
+  if(Math.random()<.2){
+    const deuce=[[22,20],[23,21],[24,22],[25,23],[25,24]];
+    const p=deuce[Math.floor(Math.random()*deuce.length)];w=p[0];l=p[1];
+  }else{
+    w=WIN_LIMIT;l=Math.floor(Math.random()*(WIN_LIMIT-1));
+  }
+  return Math.random()<.5?[w,l]:[l,w];
+}
+function simResult(id,stamp){
+  const s=randomSimScore();
+  writeResultSafe(id,{a:s[0],b:s[1],done:true,t:stamp});
+}
+function simulateAllScores(){
+  if(!hasValidPlayers(players)){showToast("Hãy nhập tên các đội trước.");return}
+  let stamp=Date.now();
+  for(const m of RR_MATCHES){stamp++;simResult(m.id,stamp)}
+  cleanupKO();renderAll();
+  for(const m of knockoutMatches()){stamp++;simResult(m.id,stamp)}
+  renderAll();
+  showToast("🎲 Đã giả lập 6 trận vòng tròn, chung kết và tranh hạng 3–4.");
+}
+
+/* ===== Dark mode ===== */
+function darkState(){try{return localStorage.getItem("aecaulong_dark")==="1"}catch(_){return false}}
+function setDark(v){try{localStorage.setItem("aecaulong_dark",v?"1":"0")}catch(_){}}
+function applyDarkState(){
+  const d=darkState();document.body.classList.toggle("dark",d);
+  const bt=document.getElementById("darkToggle");if(bt)bt.textContent=d?"☀️":"🌙";
+}
+function toggleDark(){
+  const d=!document.body.classList.contains("dark");
+  document.body.classList.toggle("dark",d);setDark(d);
+  const bt=document.getElementById("darkToggle");if(bt)bt.textContent=d?"☀️":"🌙";
+}
+
+/* ===== Bàn phím ===== */
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if(scoreUI){if(scoreUI.confirmOv)closeConfirm();else closeScoreModal();return}
+  if(document.getElementById("editDoneOverlay")){closeEditDone();return}
+  if(document.getElementById("adminOverlay")){closeAdmin();return}
+  if(setupUI==="edit")closeSetupOverlay();
+});
+
+/* ===== Khởi động ===== */
+(function init(){
+  applyDarkState();
+  const p=new URLSearchParams(window.location.search);
+  if(p.has("admin"))document.body.classList.add("admin");
+  const hadLocal=loadLocalState();
+  renderAll();
+  setupRemote();
+  if(remoteDB&&!hadLocal)showLoadingOverlay();
+})();
+</script>
+</body>
+</html>
