@@ -263,6 +263,7 @@ body.dark .setup-err{color:#fca5a5}
     <div class="toolbar">
       <button class="sm-btn" onclick="requestRename()">✏️ Sửa tên đội</button>
       <button class="sm-btn danger" onclick="requestReset()">↺ Reset điểm</button>
+      <button class="sm-btn danger" onclick="requestResetAll()">🧹 Reset tất cả</button>
       <button class="sm-btn" onclick="exportData()">📥 Xuất dữ liệu</button>
       <button class="sm-btn" onclick="window.print()">🖨️ In</button>
     </div>
@@ -354,6 +355,7 @@ const ADMIN_PASS="7722".split("").reverse().join("");
 let players=emptyPlayers();
 let results={};
 let metaAt=0;
+let resetAt=0;
 const localEditAt={};
 let remoteDB=null,remoteLoaded=false,remoteTimer=null;
 let setupUI=null;
@@ -492,16 +494,18 @@ function writeResultSafe(id,val){
 }
 
 /* ===== Lưu trên máy & đồng bộ Firebase ===== */
-function serializeState(){return {ver:1,players:players,results:results,metaAt:metaAt}}
+function serializeState(){return {ver:1,players:players,results:results,metaAt:metaAt,resetAt:resetAt}}
 function saveLocal(){
-  if(!hasValidPlayers(players))return;
+  if(!hasValidPlayers(players)&&!resetAt)return;
   try{localStorage.setItem(LS_KEY,JSON.stringify(serializeState()))}catch(_){}
 }
 function loadLocalState(){
   try{
     const raw=JSON.parse(localStorage.getItem(LS_KEY)||"null");
     if(!raw||typeof raw!=="object")return false;
-    const p=normalizePlayers(raw.players);if(!p)return false;
+    resetAt=Number(raw.resetAt)||0;
+    const p=normalizePlayers(raw.players);
+    if(!p){players=emptyPlayers();results={};metaAt=0;return false}
     players=p;metaAt=Number(raw.metaAt)||0;
     results={};
     if(raw.results&&typeof raw.results==="object"){
@@ -555,7 +559,17 @@ function syncOpenModalFromRemote(){
 }
 function applyRemoteData(v){
   if(!v||typeof v!=="object")return;
-  const rp=normalizePlayers(v.players),rm=Number(v.metaAt)||0;
+  const rr=Number(v.resetAt)||0,rm=Number(v.metaAt)||0;
+  // Bỏ qua snapshot cũ hơn lần "Reset tất cả" đang thực hiện trên máy này.
+  if(resetAt>0&&rr<resetAt&&rm<=resetAt)return;
+  if(rr>resetAt){
+    resetAt=rr;players=emptyPlayers();results={};metaAt=0;
+    for(const k in localEditAt)delete localEditAt[k];
+    if(scoreUI)closeScoreModal();
+    closeEditDone();
+    saveLocal();
+  }
+  const rp=normalizePlayers(v.players);
   if(rp&&(!hasValidPlayers(players)||rm>=metaAt)){players=rp;metaAt=rm}
   if(v.results&&typeof v.results==="object")mergeResults(v.results);
   saveLocal();
@@ -1025,6 +1039,7 @@ function closeScoreModal(){
 /* ===== Admin ===== */
 function requestRename(){openAdminModal("rename","Sửa tên vận động viên","Nhập mật khẩu quản trị viên để đổi tên các VĐV (giữ nguyên kết quả)")}
 function requestReset(){openAdminModal("reset","Reset điểm","Nhập mật khẩu quản trị viên để xoá toàn bộ kết quả (giữ nguyên tên đội)")}
+function requestResetAll(){openAdminModal("resetall","Reset tất cả","Nhập mật khẩu quản trị viên để xoá toàn bộ tên VĐV và kết quả, đưa giải về màn hình nhập tên ban đầu")}
 function openAdminModal(act,title,msg){
   adminAction=act;closeAdmin();hideToast();
   const ov=document.createElement("div");
@@ -1051,21 +1066,31 @@ function submitAdmin(){
   const inp=document.getElementById("adminPass"),err=document.getElementById("adminErr");if(!inp)return;
   if(inp.value.replace(/\D/g,"")===ADMIN_PASS){
     closeAdmin();
-    if(adminAction==="reset")resetAll();
+    if(adminAction==="reset")resetScores();
+    else if(adminAction==="resetall")resetAllData();
     else if(adminAction==="rename")openNamesEditor();
   }else{
     if(err)err.textContent="❌ Sai mật khẩu! Vui lòng thử lại.";
     inp.value="";inp.focus();inp.classList.add("shake");setTimeout(()=>inp.classList.remove("shake"),350);
   }
 }
-function resetAll(){
+function resetScores(){
   for(const k of Object.keys(results))removeResult(k);
   // phòng trường hợp remote còn key mà local không có: xoá cả nhánh kết quả
   if(remoteDB)remoteDB.ref(RDB+"/results").remove().catch(()=>setSync("error"));
   renderAll();showToast("Đã xoá toàn bộ kết quả — giữ nguyên đội hình.");
 }
+function resetAllData(){
+  resetAt=Math.max(Date.now(),resetAt+1);
+  players=emptyPlayers();results={};metaAt=0;
+  for(const k in localEditAt)delete localEditAt[k];
+  saveLocal();
+  if(remoteDB)remoteDB.ref(RDB).set(serializeState()).catch(()=>setSync("error"));
+  renderAll();
+  showSetupForm("first");
+}
 function exportData(){
-  const blob=new Blob([JSON.stringify({app:"aecaulong",exportedAt:new Date().toISOString(),players:players,results:results,metaAt:metaAt},null,2)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({app:"aecaulong",exportedAt:new Date().toISOString(),players:players,results:results,metaAt:metaAt,resetAt:resetAt},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="aecaulong-4doi.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
