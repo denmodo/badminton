@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2563eb">
 <title>Giải cầu lông 6 đội</title>
+<script>
+/* Trang chủ tự chuyển sang giải 4 đội. Toàn bộ code giải 6 đội cũ vẫn được giữ nguyên;
+   muốn dùng bản cũ, mở index.html?old=1. */
+(function(){
+  var q=new URLSearchParams(window.location.search);
+  if(q.get("old")==="1")return;
+  q.delete("old");
+  var s=q.toString();
+  window.location.replace("aecaulong.html"+(s?"?"+s:"")+window.location.hash);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
