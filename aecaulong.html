@@ -32,7 +32,6 @@ h1{margin:0 0 4px;font-size:28px;line-height:1.25}h2{font-size:19px;margin:0 0 1
 .rule-config label{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
 .rule-config input{width:60px;padding:7px;border:1px solid var(--line);border-radius:8px;font-size:15px;text-align:center;font-weight:800;background:var(--input);color:var(--text);font-family:inherit}
 .rule-config input:focus{outline:none;border-color:var(--accent)}
-.rule-help{flex:1 1 100%;font-size:11.5px;color:var(--muted);line-height:1.5}
 button{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;touch-action:manipulation;font-family:inherit;font-size:15px;line-height:1.35}
 button.secondary{background:#475467}button.danger{background:#b42318}button.green{background:var(--ok)}
 button:disabled{opacity:.55;cursor:not-allowed}
@@ -49,8 +48,6 @@ body:not(.admin) .admin-needed{display:none!important}
 .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--soft2);color:var(--muted);font-size:12px;font-weight:800;white-space:nowrap}
 .pill.done{background:#dcfce7;color:#166534}
 body.dark .pill.done{background:#052e16;color:#86efac}
-.rule-note{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.55}
-.rule-note b{color:var(--text)}
 /* đội thi đấu */
 .team{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:12px 13px;min-width:0;background:var(--card)}
 .team-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
@@ -216,13 +213,10 @@ body.dark .admin-err{color:#fca5a5}
 body.dark .setup-err{color:#fca5a5}
 .setup-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
 .setup-actions .start-btn{padding:12px 20px;font-size:15px;font-weight:800}
-.setup-foot{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.55}
 /* toast + dark toggle */
 .toast{position:fixed;left:50%;bottom:24px;z-index:950;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#101828;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 12px 34px #0005;max-width:min(92vw,540px);text-align:center;transition:opacity .2s,transform .2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .dark-toggle{position:fixed;bottom:16px;right:16px;z-index:999;width:42px;height:42px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 12px #00000026;font-size:20px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
-.footer-note{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.7;padding:4px 4px 18px}
-.footer-note code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft2);padding:1px 5px;border-radius:5px}
 @media(max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.grid2{grid-template-columns:1fr}}
 @media(max-width:600px){
@@ -269,7 +263,6 @@ body.dark .setup-err{color:#fca5a5}
   <div class="card admin-needed" id="adminPanel">
     <div class="gtitle">
       <h2>🛠️ Quản trị giải đấu</h2>
-      <span class="small muted">Chế độ quản trị <code>?admin</code></span>
     </div>
     <div class="toolbar">
       <button class="sm-btn" onclick="requestRename()">✏️ Sửa tên đội</button>
@@ -282,14 +275,12 @@ body.dark .setup-err{color:#fca5a5}
       <label for="ruleWinLimit">🏁 Điểm thắng <input type="text" id="ruleWinLimit" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Điểm thắng" onkeydown="if(event.key==='Enter'){event.preventDefault();saveRuleSettings()}"></label>
       <label for="ruleCapLimit">🛑 Chạm <input type="text" id="ruleCapLimit" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Điểm chạm tối đa" onkeydown="if(event.key==='Enter'){event.preventDefault();saveRuleSettings()}"></label>
       <button type="button" class="sm-btn" onclick="saveRuleSettings()">💾 Lưu luật</button>
-      <span class="rule-help" id="ruleSettingHelp">Mặc định: đánh 15, chạm 21 — phải hơn 2 điểm, tối đa chạm 21. Đổi luật sẽ xoá kết quả đang có (giữ tên VĐV).</span>
     </div>
   </div>
 
   <section class="card" id="teamsCard">
     <div class="gtitle">
       <h2>👥 Đội hình thi đấu</h2>
-      <span class="small muted">Mỗi đội đánh đôi · 2 người/đội</span>
     </div>
     <div class="grid4" id="teams"></div>
   </section>
@@ -298,7 +289,6 @@ body.dark .setup-err{color:#fca5a5}
     <div class="gtitle">
       <h2>🏆 Bảng xếp hạng vòng bảng</h2>
     </div>
-    <div class="rule-note">Xếp hạng theo <b>số trận thắng</b> → <b>hiệu số điểm</b> → <b>tổng điểm ghi</b> → <b>đối đầu</b>. Sau đủ <b>12 trận</b>, thứ hạng quyết định trực tiếp <b>nhất – nhì – ba – tư</b> (không có chung kết).</div>
     <div class="tbl-wrap">
       <table aria-label="Bảng xếp hạng vòng tròn">
         <thead><tr><th>#</th><th>Đội</th><th class="num">Trận</th><th class="num">Thắng</th><th class="num">Hiệu số</th><th class="num">Điểm ghi</th><th class="num">Điểm mất</th><th>Xếp loại</th></tr></thead>
@@ -320,14 +310,9 @@ body.dark .setup-err{color:#fca5a5}
         <button class="sm-btn admin-needed" onclick="simulateAllScores()" title="Sinh tỉ số ngẫu nhiên cho toàn bộ giải (dùng để xem thử)">🎲 Giả lập tỉ số</button>
       </span>
     </div>
-    <div class="rule-note" id="scheduleRuleNote">Vòng bảng đánh <b>2 lượt</b> (lượt đi &amp; lượt về): mỗi đội gặp 3 đối thủ 2 lần, tổng <b>12 trận</b> đấu tuần tự trên <b>1 sân</b>; mỗi đội 6 trận (3 lượt đi + 3 lượt về). Mỗi trận gồm <b>1 set đánh 15, chạm 21</b>: chạm 15 và hơn đối thủ 2 điểm thì thắng; hòa 14–14 đánh tiếp đến khi hơn 2 điểm hoặc chạm 21. Bấm <b>🎯</b> để ghi điểm.</div>
     <div id="schedule"></div>
   </section>
 
-  <div class="footer-note">
-    💾 Kết quả được lưu tự động và đồng bộ khi có mạng.<br>
-    Quản trị viên mở trang với <code>?admin</code> để cấu hình luật, sửa tên đội hoặc reset.
-  </div>
 </div>
 
 <button class="dark-toggle" id="darkToggle" onclick="toggleDark()" title="Chế độ tối/sáng" aria-label="Chế độ tối/sáng">🌙</button>
@@ -612,7 +597,7 @@ function setPageInert(on){
 function showLoadingOverlay(){
   setupUI="loading";
   const ov=document.getElementById("setupOverlay");if(!ov)return;
-  ov.innerHTML='<div class="setup-card setup-loading"><div class="setup-spinner"></div><b>Đang tải dữ liệu giải đấu…</b><span class="small muted">Kiểm tra đội hình đã lưu</span></div>';
+  ov.innerHTML='<div class="setup-card setup-loading"><div class="setup-spinner"></div><b>Đang tải dữ liệu giải đấu…</b></div>';
   ov.classList.remove("hidden");document.body.style.overflow="hidden";setPageInert(true);
 }
 function showSetupForm(mode){
@@ -639,7 +624,6 @@ function showSetupForm(mode){
           <button type="submit" class="start-btn">${editing?"💾 Lưu thay đổi":"Bắt đầu giải đấu →"}</button>
         </div>
       </form>
-      <div class="setup-foot">${editing?"Tên mới sẽ cập nhật ngay trên bảng xếp hạng, lịch thi đấu và kết quả chung cuộc.":`Sau khi lưu: vòng bảng đánh 2 lượt gồm 12 trận, mỗi trận 1 set đánh ${settings.winLimit}, chạm ${settings.capLimit}. Hết vòng bảng, xếp hạng trực tiếp chọn nhất–nhì–ba–tư (không có chung kết).`}</div>
     </div>
   </div>`;
   ov.classList.remove("hidden");document.body.style.overflow="hidden";setPageInert(true);
@@ -762,24 +746,16 @@ function renderSchedule(){
       </div>`;
     }).join("");
     return `<div class="round-block">
-      <div class="round-head"><span><span class="rnum">TRẬN ${r.n}</span><span class="leg-tag">${r.leg===1?"LƯỢT ĐI":"LƯỢT VỀ"}</span></span><span class="small muted">Sân 1 · đánh tuần tự</span></div>
+      <div class="round-head"><span><span class="rnum">TRẬN ${r.n}</span><span class="leg-tag">${r.leg===1?"LƯỢT ĐI":"LƯỢT VỀ"}</span></span><span class="small muted">Sân 1</span></div>
       ${cards}
     </div>`;
   }).join("");
-}
-function ruleSummary(){
-  const w=settings.winLimit,c=settings.capLimit;
-  return c>w?`chạm ${w} và hơn 2 điểm thì thắng; hòa ${w-1}–${w-1} đánh tiếp đến khi hơn 2 điểm hoặc chạm ${c}`:`đội chạm ${w} trước thắng`;
 }
 function renderRuleTexts(){
   const w=settings.winLimit,c=settings.capLimit;
   const hs=document.getElementById("heroSub");
   if(hs)hs.textContent=`4 đội A–D · 2 vận động viên/đội · vòng tròn 2 lượt (12 trận) · set ${w}, chạm ${c} · xếp hạng trực tiếp, không chung kết`;
   const rc=document.getElementById("ruleChip");if(rc)rc.textContent=`Đánh ${w} · chạm ${c}`;
-  const note=document.getElementById("scheduleRuleNote");
-  if(note)note.innerHTML=`Vòng bảng đánh <b>2 lượt</b> (lượt đi &amp; lượt về): mỗi đội gặp 3 đối thủ 2 lần, tổng <b>12 trận</b> đấu tuần tự trên <b>1 sân</b>; mỗi đội 6 trận (3 lượt đi + 3 lượt về). Mỗi trận gồm <b>1 set đánh ${w}, chạm ${c}</b>: ${ruleSummary()}. Bấm <b>🎯</b> để ghi điểm.`;
-  const help=document.getElementById("ruleSettingHelp");
-  if(help)help.innerHTML=`Đang áp dụng: <b>${ruleSummary()}</b>. Điểm thắng từ 2–99; chạm từ điểm thắng đến 99. Đổi luật sẽ xoá kết quả đang có (giữ tên VĐV).`;
 }
 function syncSettingsInputs(force){
   const wi=document.getElementById("ruleWinLimit"),ci=document.getElementById("ruleCapLimit");
