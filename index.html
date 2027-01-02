@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2563eb">
-<meta name="description" content="Giải cầu lông 4 đội A, B, C, D: vòng tròn 2 lượt 12 trận, mỗi trận 1 set đánh 15 chạm 21, xếp hạng trực tiếp nhất–nhì–ba–tư.">
+<meta name="description" content="Giải cầu lông 4 đội A, B, C, D: vòng tròn 2 lượt 12 trận trên 1 sân, mỗi trận 1 set đánh 15 chạm 21, xếp hạng trực tiếp nhất–nhì–ba–tư.">
 <title>Giải cầu lông 4 đội</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,6 +120,7 @@ body.dark .status-pill.done{background:#052e16;color:#86efac}
 .score-btn:hover{background:var(--soft2)}
 /* kết quả chung cuộc */
 .result-card.no-info{display:none!important}
+#standingsCard.no-info{display:none!important}
 .result-grid{gap:14px;margin:0}
 .result-grid>.card{margin:0}
 .result-card h2{display:flex;align-items:center;gap:6px}
@@ -293,10 +294,9 @@ body.dark .setup-err{color:#fca5a5}
     <div class="grid4" id="teams"></div>
   </section>
 
-  <section class="card" id="standingsCard">
+  <section class="card no-info" id="standingsCard">
     <div class="gtitle">
       <h2>🏆 Bảng xếp hạng vòng bảng</h2>
-      <span class="pill" id="rrProgress">0/12 trận</span>
     </div>
     <div class="rule-note">Xếp hạng theo <b>số trận thắng</b> → <b>hiệu số điểm</b> → <b>tổng điểm ghi</b> → <b>đối đầu</b>. Sau đủ <b>12 trận</b>, thứ hạng quyết định trực tiếp <b>nhất – nhì – ba – tư</b> (không có chung kết).</div>
     <div class="tbl-wrap">
@@ -314,12 +314,13 @@ body.dark .setup-err{color:#fca5a5}
 
   <section class="card" id="scheduleCard">
     <div class="gtitle">
-      <h2>📅 Lịch vòng tròn</h2>
+      <h2>📅 Lịch vòng bảng · 1 sân</h2>
       <span class="head-right">
+        <span class="pill" id="rrProgress">0/12 trận</span>
         <button class="sm-btn admin-needed" onclick="simulateAllScores()" title="Sinh tỉ số ngẫu nhiên cho toàn bộ giải (dùng để xem thử)">🎲 Giả lập tỉ số</button>
       </span>
     </div>
-    <div class="rule-note" id="scheduleRuleNote">Vòng bảng đánh <b>2 lượt</b> (lượt đi &amp; lượt về): mỗi đội gặp 3 đối thủ 2 lần, tổng <b>12 trận</b>; mỗi lượt 3 vòng × 2 sân, mỗi đội 1 trận/vòng. Mỗi trận gồm <b>1 set đánh 15, chạm 21</b>: chạm 15 và hơn đối thủ 2 điểm thì thắng; hòa 14–14 đánh tiếp đến khi hơn 2 điểm hoặc chạm 21. Bấm <b>🎯</b> để ghi điểm.</div>
+    <div class="rule-note" id="scheduleRuleNote">Vòng bảng đánh <b>2 lượt</b> (lượt đi &amp; lượt về): mỗi đội gặp 3 đối thủ 2 lần, tổng <b>12 trận</b> đấu tuần tự trên <b>1 sân</b>; mỗi đội 6 trận (3 lượt đi + 3 lượt về). Mỗi trận gồm <b>1 set đánh 15, chạm 21</b>: chạm 15 và hơn đối thủ 2 điểm thì thắng; hòa 14–14 đánh tiếp đến khi hơn 2 điểm hoặc chạm 21. Bấm <b>🎯</b> để ghi điểm.</div>
     <div id="schedule"></div>
   </section>
 
@@ -343,15 +344,21 @@ const LEGACY_SETTINGS={winLimit:21,capLimit:25};
 const TIDS=["A","B","C","D"];
 const COLOR={A:"#dc2626",B:"#2563eb",C:"#ea580c",D:"#059669"};
 const ROUNDS=[
-  {n:1,leg:1,matches:[{id:"AB",a:"A",b:"B",court:1},{id:"CD",a:"C",b:"D",court:2}]},
-  {n:2,leg:1,matches:[{id:"AC",a:"A",b:"C",court:1},{id:"BD",a:"B",b:"D",court:2}]},
-  {n:3,leg:1,matches:[{id:"AD",a:"A",b:"D",court:1},{id:"BC",a:"B",b:"C",court:2}]},
-  {n:4,leg:2,matches:[{id:"AB2",a:"B",b:"A",court:1},{id:"CD2",a:"D",b:"C",court:2}]},
-  {n:5,leg:2,matches:[{id:"AC2",a:"C",b:"A",court:1},{id:"BD2",a:"D",b:"B",court:2}]},
-  {n:6,leg:2,matches:[{id:"AD2",a:"D",b:"A",court:1},{id:"BC2",a:"C",b:"B",court:2}]}
+  {n:1,leg:1,matches:[{id:"AB",a:"A",b:"B"}]},
+  {n:2,leg:1,matches:[{id:"CD",a:"C",b:"D"}]},
+  {n:3,leg:1,matches:[{id:"AC",a:"A",b:"C"}]},
+  {n:4,leg:1,matches:[{id:"BD",a:"B",b:"D"}]},
+  {n:5,leg:1,matches:[{id:"AD",a:"A",b:"D"}]},
+  {n:6,leg:1,matches:[{id:"BC",a:"B",b:"C"}]},
+  {n:7,leg:2,matches:[{id:"AB2",a:"B",b:"A"}]},
+  {n:8,leg:2,matches:[{id:"CD2",a:"D",b:"C"}]},
+  {n:9,leg:2,matches:[{id:"AC2",a:"C",b:"A"}]},
+  {n:10,leg:2,matches:[{id:"BD2",a:"D",b:"B"}]},
+  {n:11,leg:2,matches:[{id:"AD2",a:"D",b:"A"}]},
+  {n:12,leg:2,matches:[{id:"BC2",a:"C",b:"B"}]}
 ];
 const RR_MATCHES=[];
-ROUNDS.forEach(r=>r.matches.forEach(m=>RR_MATCHES.push({id:m.id,a:m.a,b:m.b,court:m.court,round:r.n,leg:r.leg,no:RR_MATCHES.length+1})));
+ROUNDS.forEach(r=>r.matches.forEach(m=>RR_MATCHES.push({id:m.id,a:m.a,b:m.b,round:r.n,leg:r.leg,no:RR_MATCHES.length+1})));
 const RR_BY_ID={};RR_MATCHES.forEach(m=>RR_BY_ID[m.id]=m);
 
 const LS_KEY="aecaulong_state_v1";
@@ -739,7 +746,7 @@ function renderSchedule(){
       const label=s.done?"Sửa điểm trận đội "+m.a+" gặp đội "+m.b:"Ghi điểm trận đội "+m.a+" gặp đội "+m.b;
       return `<div class="card mcard" style="border-left-color:${cA};margin:0">
         <div class="round-title">
-          <h3><span class="rnum">SÂN ${m.court}</span><b style="color:${cA}">Đội ${m.a}</b><span class="vs">vs</span><b style="color:${cB}">Đội ${m.b}</b></h3>
+          <h3><b style="color:${cA}">Đội ${m.a}</b> <span class="vs">vs</span> <b style="color:${cB}">Đội ${m.b}</b></h3>
           ${status}
         </div>
         <div class="games"><div class="game-row">
@@ -755,8 +762,8 @@ function renderSchedule(){
       </div>`;
     }).join("");
     return `<div class="round-block">
-      <div class="round-head"><span><span class="rnum">VÒNG ${r.n}</span><span class="leg-tag">${r.leg===1?"LƯỢT ĐI":"LƯỢT VỀ"}</span></span><span class="small muted">2 sân song song · mỗi đội đánh 1 trận</span></div>
-      <div class="grid2">${cards}</div>
+      <div class="round-head"><span><span class="rnum">TRẬN ${r.n}</span><span class="leg-tag">${r.leg===1?"LƯỢT ĐI":"LƯỢT VỀ"}</span></span><span class="small muted">Sân 1 · đánh tuần tự</span></div>
+      ${cards}
     </div>`;
   }).join("");
 }
@@ -770,7 +777,7 @@ function renderRuleTexts(){
   if(hs)hs.textContent=`4 đội A–D · 2 vận động viên/đội · vòng tròn 2 lượt (12 trận) · set ${w}, chạm ${c} · xếp hạng trực tiếp, không chung kết`;
   const rc=document.getElementById("ruleChip");if(rc)rc.textContent=`Đánh ${w} · chạm ${c}`;
   const note=document.getElementById("scheduleRuleNote");
-  if(note)note.innerHTML=`Vòng bảng đánh <b>2 lượt</b> (lượt đi &amp; lượt về): mỗi đội gặp 3 đối thủ 2 lần, tổng <b>12 trận</b>; mỗi lượt 3 vòng × 2 sân, mỗi đội 1 trận/vòng. Mỗi trận gồm <b>1 set đánh ${w}, chạm ${c}</b>: ${ruleSummary()}. Bấm <b>🎯</b> để ghi điểm.`;
+  if(note)note.innerHTML=`Vòng bảng đánh <b>2 lượt</b> (lượt đi &amp; lượt về): mỗi đội gặp 3 đối thủ 2 lần, tổng <b>12 trận</b> đấu tuần tự trên <b>1 sân</b>; mỗi đội 6 trận (3 lượt đi + 3 lượt về). Mỗi trận gồm <b>1 set đánh ${w}, chạm ${c}</b>: ${ruleSummary()}. Bấm <b>🎯</b> để ghi điểm.`;
   const help=document.getElementById("ruleSettingHelp");
   if(help)help.innerHTML=`Đang áp dụng: <b>${ruleSummary()}</b>. Điểm thắng từ 2–99; chạm từ điểm thắng đến 99. Đổi luật sẽ xoá kết quả đang có (giữ tên VĐV).`;
 }
@@ -803,6 +810,7 @@ function renderPodium(){
 function renderAll(){
   renderRuleTexts();
   const showResults=roundRobinDecided();
+  const sc=document.getElementById("standingsCard");if(sc)sc.classList.toggle("no-info",!showResults);
   document.querySelectorAll(".result-card").forEach(el=>el.classList.toggle("no-info",!showResults));
   renderTeams();renderStandings();renderSchedule();renderPodium();
   syncSettingsInputs(false);
@@ -849,7 +857,7 @@ function openScoreModalNow(gameId){
   const cur=results[gameId];
   const va=cur?Number(cur.a):0,vb=cur?Number(cur.b):0;
   const cA=COLOR[m.a],cB=COLOR[m.b];
-  const headLabel=`Vòng ${m.round} · ${m.leg===1?"Lượt đi":"Lượt về"} · Sân ${m.court}`;
+  const headLabel=`Trận ${m.round} · ${m.leg===1?"Lượt đi":"Lượt về"}`;
   const ov=document.createElement("div");
   ov.className="modal-overlay";ov.id="scoreOverlay";
   ov.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Ghi điểm">
