@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2563eb">
-<meta name="description" content="Giải cầu lông 4 đội A, B, C, D: vòng tròn 6 trận, mỗi trận 1 set đánh 21 chạm 25, chọn 2 đội vào chung kết và 2 đội tranh hạng 3–4.">
+<meta name="description" content="Giải cầu lông 4 đội A, B, C, D: vòng tròn 2 lượt 12 trận, mỗi trận 1 set đánh 15 chạm 21, xếp hạng trực tiếp nhất–nhì–ba–tư.">
 <title>Giải cầu lông 4 đội</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +28,11 @@ h1{margin:0 0 4px;font-size:28px;line-height:1.25}h2{font-size:19px;margin:0 0 1
 .sync-dot.online{background:#22c55e}.sync-dot.error{background:#f59e0b}.sync-dot.connecting{background:#60a5fa;animation:pulseDot 1.2s ease-in-out infinite}
 @keyframes pulseDot{50%{opacity:.35}}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.rule-config{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.rule-config label{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+.rule-config input{width:60px;padding:7px;border:1px solid var(--line);border-radius:8px;font-size:15px;text-align:center;font-weight:800;background:var(--input);color:var(--text);font-family:inherit}
+.rule-config input:focus{outline:none;border-color:var(--accent)}
+.rule-help{flex:1 1 100%;font-size:11.5px;color:var(--muted);line-height:1.5}
 button{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;touch-action:manipulation;font-family:inherit;font-size:15px;line-height:1.35}
 button.secondary{background:#475467}button.danger{background:#b42318}button.green{background:var(--ok)}
 button:disabled{opacity:.55;cursor:not-allowed}
@@ -73,6 +78,10 @@ body.dark .qual-row .rank-num{background:#145332;color:#86efac}
 .qualify{color:var(--ok);font-weight:900;font-size:11.5px;white-space:nowrap}
 .qualify.tentative{color:var(--muted);font-weight:700}
 .ticket{color:var(--muted);font-weight:700;font-size:11.5px;white-space:nowrap}
+.award{font-weight:900;font-size:11.5px;white-space:nowrap}
+.award.gold{color:#b45309}.award.silver{color:#475467}.award.bronze{color:#9a3412}
+body.dark .award.gold{color:#fbbf24}body.dark .award.silver{color:#cbd5e1}body.dark .award.bronze{color:#fdba74}
+tbody tr.champion-row td{background:rgba(245,158,11,.075)}
 .compact-only{display:none}
 .diff-plus{color:var(--ok);font-weight:800}
 .diff-minus{color:#b42318;font-weight:800}
@@ -83,6 +92,7 @@ body.dark .diff-minus{color:#fca5a5}
 .round-block:last-child{margin-bottom:0}
 .round-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .round-head .rnum{background:var(--accent);font-size:12px;min-width:auto;padding:0 9px;height:24px;margin-right:0}
+.leg-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--soft2);color:var(--muted);font-size:11px;font-weight:800;margin-right:6px;white-space:nowrap}
 .round-block .grid2{gap:12px}
 .round-block .grid2>.card{margin:0}
 .rnum{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:21px;padding:0 6px;border-radius:6px;background:#64748b;color:#fff;font-size:11px;font-weight:800;margin-right:6px;vertical-align:middle;white-space:nowrap}
@@ -229,7 +239,7 @@ body.dark .setup-err{color:#fca5a5}
   th,td{padding:8px 5px}
   th{font-size:10.5px}
   tbody td{font-size:12.5px}
-  th:nth-child(3),td:nth-child(3),th:nth-child(7),td:nth-child(7){display:none}
+  th:nth-child(3),td:nth-child(3),th:nth-child(7),td:nth-child(7),th:nth-child(8),td:nth-child(8){display:none}
   .wide-only{display:none}.compact-only{display:inline}
   .team-cell{gap:5px}
   .rank-num{width:23px;height:23px}
@@ -244,14 +254,14 @@ body.dark .setup-err{color:#fca5a5}
 <body>
 <div class="container">
   <h1>🏸 Giải cầu lông 4 đội</h1>
-  <div class="sub">4 đội A–D · 2 vận động viên/đội · mỗi trận 1 set đánh 21, chạm 25 · vòng tròn 6 trận · 2 đội đứng đầu vào chung kết</div>
+  <div class="sub" id="heroSub">4 đội A–D · 2 vận động viên/đội · vòng tròn 2 lượt (12 trận) · set 15, chạm 21 · xếp hạng trực tiếp, không chung kết</div>
 
   <div class="format-bar" aria-label="Thể thức giải đấu">
     <span class="chip">🏸 <b>4 đội A–D</b></span>
     <span class="chip">👥 <b>2 VĐV/đội</b></span>
-    <span class="chip">🏁 <b>Đánh 21 · chạm 25</b></span>
-    <span class="chip">🔁 <b>6 trận vòng tròn</b></span>
-    <span class="chip">🥇 <b>Top 2 → Chung kết</b></span>
+    <span class="chip">🏁 <b id="ruleChip">Đánh 15 · chạm 21</b></span>
+    <span class="chip">🔁 <b>2 lượt · 12 trận</b></span>
+    <span class="chip">🏅 <b>Xếp hạng trực tiếp</b></span>
   </div>
   <div class="sync-line"><span class="sync-dot" id="syncDot"></span><span id="generatorStatus">Đang tải dữ liệu…</span></div>
 
@@ -267,6 +277,12 @@ body.dark .setup-err{color:#fca5a5}
       <button class="sm-btn" onclick="exportData()">📥 Xuất dữ liệu</button>
       <button class="sm-btn" onclick="window.print()">🖨️ In</button>
     </div>
+    <div class="rule-config" aria-label="Cấu hình luật tính điểm">
+      <label for="ruleWinLimit">🏁 Điểm thắng <input type="text" id="ruleWinLimit" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Điểm thắng" onkeydown="if(event.key==='Enter'){event.preventDefault();saveRuleSettings()}"></label>
+      <label for="ruleCapLimit">🛑 Chạm <input type="text" id="ruleCapLimit" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Điểm chạm tối đa" onkeydown="if(event.key==='Enter'){event.preventDefault();saveRuleSettings()}"></label>
+      <button type="button" class="sm-btn" onclick="saveRuleSettings()">💾 Lưu luật</button>
+      <span class="rule-help" id="ruleSettingHelp">Mặc định: đánh 15, chạm 21 — phải hơn 2 điểm, tối đa chạm 21. Đổi luật sẽ xoá kết quả đang có (giữ tên VĐV).</span>
+    </div>
   </div>
 
   <section class="card" id="teamsCard">
@@ -279,31 +295,20 @@ body.dark .setup-err{color:#fca5a5}
 
   <section class="card" id="standingsCard">
     <div class="gtitle">
-      <h2>🏆 Bảng xếp hạng vòng tròn</h2>
-      <span class="pill" id="rrProgress">0/6 trận</span>
+      <h2>🏆 Bảng xếp hạng vòng bảng</h2>
+      <span class="pill" id="rrProgress">0/12 trận</span>
     </div>
-    <div class="rule-note">Xếp hạng theo <b>số trận thắng</b> → <b>hiệu số điểm</b> → <b>tổng điểm ghi</b> → <b>đối đầu</b>. Hai đội đứng đầu vào <b>chung kết</b>; hai đội còn lại tranh <b>hạng 3–4</b>.</div>
+    <div class="rule-note">Xếp hạng theo <b>số trận thắng</b> → <b>hiệu số điểm</b> → <b>tổng điểm ghi</b> → <b>đối đầu</b>. Sau đủ <b>12 trận</b>, thứ hạng quyết định trực tiếp <b>nhất – nhì – ba – tư</b> (không có chung kết).</div>
     <div class="tbl-wrap">
       <table aria-label="Bảng xếp hạng vòng tròn">
-        <thead><tr><th>#</th><th>Đội</th><th class="num">Trận</th><th class="num">Thắng</th><th class="num">Hiệu số</th><th class="num">Điểm ghi</th><th class="num">Điểm mất</th><th>Suất</th></tr></thead>
+        <thead><tr><th>#</th><th>Đội</th><th class="num">Trận</th><th class="num">Thắng</th><th class="num">Hiệu số</th><th class="num">Điểm ghi</th><th class="num">Điểm mất</th><th>Xếp loại</th></tr></thead>
         <tbody id="standingsBody"></tbody>
       </table>
     </div>
   </section>
 
-  <div class="grid2 result-grid">
-    <section class="card result-card no-info mcard" id="finalCard">
-      <h2>🥇 Chung kết</h2>
-      <div id="finalBox"></div>
-    </section>
-    <section class="card result-card no-info mcard" id="bronzeCard">
-      <h2>🥉 Tranh giải ba tư</h2>
-      <div id="bronzeBox"></div>
-    </section>
-  </div>
-
   <section class="card result-card no-info" id="podiumCard">
-    <h2>🏅 Kết quả chung cuộc</h2>
+    <h2>🏆 Kết quả chung cuộc</h2>
     <div id="podiumBox"></div>
   </section>
 
@@ -314,13 +319,13 @@ body.dark .setup-err{color:#fca5a5}
         <button class="sm-btn admin-needed" onclick="simulateAllScores()" title="Sinh tỉ số ngẫu nhiên cho toàn bộ giải (dùng để xem thử)">🎲 Giả lập tỉ số</button>
       </span>
     </div>
-    <div class="rule-note">Chia thành <b>3 lượt</b>, mỗi lượt <b>2 sân song song</b> — mỗi đội thi đấu đúng 1 trận/lượt và 3 trận vòng tròn. Mỗi trận gồm <b>1 set đánh 21, chạm 25</b>: chạm 21 và hơn đối thủ 2 điểm thì thắng; hòa 20–20 đánh tiếp đến khi hơn 2 điểm hoặc chạm 25. Bấm <b>🎯</b> để ghi điểm.</div>
+    <div class="rule-note" id="scheduleRuleNote">Vòng bảng đánh <b>2 lượt</b> (lượt đi &amp; lượt về): mỗi đội gặp 3 đối thủ 2 lần, tổng <b>12 trận</b>; mỗi lượt 3 vòng × 2 sân, mỗi đội 1 trận/vòng. Mỗi trận gồm <b>1 set đánh 15, chạm 21</b>: chạm 15 và hơn đối thủ 2 điểm thì thắng; hòa 14–14 đánh tiếp đến khi hơn 2 điểm hoặc chạm 21. Bấm <b>🎯</b> để ghi điểm.</div>
     <div id="schedule"></div>
   </section>
 
   <div class="footer-note">
     💾 Kết quả được lưu tự động và đồng bộ khi có mạng.<br>
-    Quản trị viên mở trang với <code>?admin</code> để sửa tên đội hoặc reset điểm.
+    Quản trị viên mở trang với <code>?admin</code> để cấu hình luật, sửa tên đội hoặc reset.
   </div>
 </div>
 
@@ -331,19 +336,22 @@ body.dark .setup-err{color:#fca5a5}
 <script>
 /* ===== Thể thức giải =====
    4 đội A, B, C, D — mỗi đội 2 người.
-   Vòng tròn một lượt: 6 trận, mỗi trận 1 set đánh 21, chạm 25.
-   Hết 6 trận: top 2 đá chung kết, 2 đội còn lại tranh hạng 3–4. */
-const WIN_LIMIT=21;
-const SCORE_CAP=25;
+   Vòng tròn HAI lượt (đi & về): 12 trận. Mỗi trận 1 set, mặc định đánh 15 chạm 21.
+   Hết 12 trận: xếp hạng trực tiếp nhất–nhì–ba–tư, không có chung kết. */
+const DEFAULT_SETTINGS={winLimit:15,capLimit:21};
+const LEGACY_SETTINGS={winLimit:21,capLimit:25};
 const TIDS=["A","B","C","D"];
 const COLOR={A:"#dc2626",B:"#2563eb",C:"#ea580c",D:"#059669"};
 const ROUNDS=[
-  {n:1,matches:[{id:"AB",a:"A",b:"B",court:1},{id:"CD",a:"C",b:"D",court:2}]},
-  {n:2,matches:[{id:"AC",a:"A",b:"C",court:1},{id:"BD",a:"B",b:"D",court:2}]},
-  {n:3,matches:[{id:"AD",a:"A",b:"D",court:1},{id:"BC",a:"B",b:"C",court:2}]}
+  {n:1,leg:1,matches:[{id:"AB",a:"A",b:"B",court:1},{id:"CD",a:"C",b:"D",court:2}]},
+  {n:2,leg:1,matches:[{id:"AC",a:"A",b:"C",court:1},{id:"BD",a:"B",b:"D",court:2}]},
+  {n:3,leg:1,matches:[{id:"AD",a:"A",b:"D",court:1},{id:"BC",a:"B",b:"C",court:2}]},
+  {n:4,leg:2,matches:[{id:"AB2",a:"B",b:"A",court:1},{id:"CD2",a:"D",b:"C",court:2}]},
+  {n:5,leg:2,matches:[{id:"AC2",a:"C",b:"A",court:1},{id:"BD2",a:"D",b:"B",court:2}]},
+  {n:6,leg:2,matches:[{id:"AD2",a:"D",b:"A",court:1},{id:"BC2",a:"C",b:"B",court:2}]}
 ];
 const RR_MATCHES=[];
-ROUNDS.forEach(r=>r.matches.forEach(m=>RR_MATCHES.push({id:m.id,a:m.a,b:m.b,court:m.court,round:r.n,stage:"rr",no:RR_MATCHES.length+1})));
+ROUNDS.forEach(r=>r.matches.forEach(m=>RR_MATCHES.push({id:m.id,a:m.a,b:m.b,court:m.court,round:r.n,leg:r.leg,no:RR_MATCHES.length+1})));
 const RR_BY_ID={};RR_MATCHES.forEach(m=>RR_BY_ID[m.id]=m);
 
 const LS_KEY="aecaulong_state_v1";
@@ -356,6 +364,8 @@ let players=emptyPlayers();
 let results={};
 let metaAt=0;
 let resetAt=0;
+let settings=Object.assign({},DEFAULT_SETTINGS);
+let settingsAt=0;
 const localEditAt={};
 let remoteDB=null,remoteLoaded=false,remoteTimer=null;
 let setupUI=null;
@@ -391,27 +401,24 @@ function hideToast(){
 }
 
 /* ===== Kết quả & xếp hạng ===== */
-function isKO(id){return id==="final"||id==="bronze"}
+function normalizeSettings(s){
+  if(!s||typeof s!=="object")return null;
+  const w=Number(s.winLimit),c=Number(s.capLimit);
+  if(!Number.isInteger(w)||!Number.isInteger(c)||w<2||w>99||c<w||c>99)return null;
+  return {winLimit:w,capLimit:c};
+}
 function isSetWon(a,b){
   const hi=Math.max(a,b),lo=Math.min(a,b);
-  return hi!==lo&&hi>=WIN_LIMIT&&(hi-lo>=2||hi>=SCORE_CAP);
+  return hi!==lo&&hi>=settings.winLimit&&(hi-lo>=2||hi>=settings.capLimit);
 }
-/* Kết quả 21-20 đã chốt theo luật cũ trước khi cập nhật được giữ nguyên,
-   không tự mở lại các trận đã đấu xong. */
-function isLegacyWon(a,b){return a!==b&&(a===WIN_LIMIT||b===WIN_LIMIT)}
 function normalizeResultFor(id,v){
-  if(!v||typeof v!=="object")return null;
+  if(!RR_BY_ID[id]||!v||typeof v!=="object")return null;
   const a=Number(v.a),b=Number(v.b);
-  if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>SCORE_CAP||b>SCORE_CAP)return null;
-  if(a===SCORE_CAP&&b===SCORE_CAP)return null;
-  const n={a:a,b:b,done:isSetWon(a,b)||(v.done===true&&isLegacyWon(a,b)),t:Number(v.t)||0};
-  if(isKO(id)){
-    if(!TIDS.includes(v.ta)||!TIDS.includes(v.tb))return null;
-    n.ta=v.ta;n.tb=v.tb;
-  }
-  return n;
+  if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>settings.capLimit||b>settings.capLimit)return null;
+  if(a===settings.capLimit&&b===settings.capLimit)return null;
+  return {a:a,b:b,done:isSetWon(a,b),t:Number(v.t)||0};
 }
-function isFinished(v){return !!(v&&v.done===true&&(isSetWon(v.a,v.b)||isLegacyWon(v.a,v.b)))}
+function isFinished(v){return !!(v&&v.done===true&&isSetWon(v.a,v.b))}
 function rrDoneCount(){let n=0;for(const m of RR_MATCHES)if(isFinished(results[m.id]))n++;return n}
 function roundRobinDecided(){return rrDoneCount()===RR_MATCHES.length}
 function miniStats(teams){
@@ -449,52 +456,10 @@ function standings(){
   }
   return out;
 }
-function finalTeams(){if(!roundRobinDecided())return {a:null,b:null};const st=standings();return {a:st[0].team,b:st[1].team}}
-function bronzeTeams(){if(!roundRobinDecided())return {a:null,b:null};const st=standings();return {a:st[2].team,b:st[3].team}}
-function knockoutMatches(){
-  if(!roundRobinDecided())return [];
-  const f=finalTeams(),b=bronzeTeams();
-  return [
-    {id:"final",stage:"final",a:f.a,b:f.b,no:7,roundLabel:"Chung kết"},
-    {id:"bronze",stage:"bronze",a:b.a,b:b.b,no:8,roundLabel:"Tranh hạng 3–4"}
-  ];
-}
-function koTeamsOf(id){
-  if(!isKO(id)||!roundRobinDecided())return null;
-  return id==="final"?finalTeams():bronzeTeams();
-}
-function koWinner(id){
-  const m=knockoutMatches().find(x=>x.id===id);if(!m)return null;
-  const v=results[id];if(!isFinished(v))return null;
-  if(v.ta&&v.ta!==m.a)return null;if(v.tb&&v.tb!==m.b)return null;
-  const sa=v.a,sb=v.b;if(sa===sb)return null;
-  return {team:sa>sb?m.a:m.b,sa:sa,sb:sb,loser:sa>sb?m.b:m.a};
-}
-function finalWinner(){return koWinner("final")}
-function bronzeWinner(){return koWinner("bronze")}
-function findMatch(id){
-  if(RR_BY_ID[id])return RR_BY_ID[id];
-  return knockoutMatches().find(m=>m.id===id)||null;
-}
-function cleanupKO(){
-  let changed=false;
-  for(const id of ["final","bronze"]){
-    const v=results[id];if(!v)continue;
-    const t=koTeamsOf(id);
-    if(!t||v.ta!==t.a||v.tb!==t.b){removeResult(id);changed=true}
-  }
-  return changed;
-}
-function writeResultSafe(id,val){
-  if(isKO(id)){
-    const t=koTeamsOf(id);
-    if(t){val.ta=t.a;val.tb=t.b}
-  }
-  writeResult(id,val);
-}
+function findMatch(id){return RR_BY_ID[id]||null}
 
 /* ===== Lưu trên máy & đồng bộ Firebase ===== */
-function serializeState(){return {ver:1,players:players,results:results,metaAt:metaAt,resetAt:resetAt}}
+function serializeState(){return {ver:2,players:players,results:results,metaAt:metaAt,resetAt:resetAt,settings:{winLimit:settings.winLimit,capLimit:settings.capLimit},settingsAt:settingsAt}}
 function clearLocalState(){
   try{localStorage.removeItem(LS_KEY);sessionStorage.removeItem(LS_KEY)}catch(_){}
 }
@@ -508,12 +473,15 @@ function loadLocalState(){
     if(!raw||typeof raw!=="object")return false;
     resetAt=Number(raw.resetAt)||0;
     const p=normalizePlayers(raw.players);
-    if(!p){players=emptyPlayers();results={};metaAt=0;clearLocalState();return false}
+    if(!p){players=emptyPlayers();results={};metaAt=0;settings=Object.assign({},DEFAULT_SETTINGS);settingsAt=0;clearLocalState();return false}
     players=p;metaAt=Number(raw.metaAt)||0;
+    const rs=normalizeSettings(raw.settings);
+    if(rs){settings=rs;settingsAt=Number(raw.settingsAt)||0}
+    else {settings=Object.assign({},LEGACY_SETTINGS);settingsAt=0}
     results={};
     if(raw.results&&typeof raw.results==="object"){
       for(const k in raw.results){
-        if(!RR_BY_ID[k]&&!isKO(k))continue;
+        if(!RR_BY_ID[k])continue;
         const v=normalizeResultFor(k,raw.results[k]);if(v)results[k]=v;
       }
     }
@@ -537,7 +505,7 @@ function removeResult(id){
 function mergeResults(remoteRaw){
   const remote={};
   for(const k in remoteRaw||{}){
-    if(!RR_BY_ID[k]&&!isKO(k))continue;
+    if(!RR_BY_ID[k])continue;
     const n=normalizeResultFor(k,remoteRaw[k]);if(n)remote[k]=n;
   }
   const now=Date.now();
@@ -574,7 +542,18 @@ function applyRemoteData(v){
   }
   const rp=normalizePlayers(v.players);
   if(rp&&(!hasValidPlayers(players)||rm>=metaAt)){players=rp;metaAt=rm}
-  if(v.results&&typeof v.results==="object")mergeResults(v.results);
+  let rs=normalizeSettings(v.settings),rst=Number(v.settingsAt)||0;
+  if(!rs&&v.ver===1&&(rp||(v.results&&typeof v.results==="object"&&Object.keys(v.results).length>0))){rs=Object.assign({},LEGACY_SETTINGS);rst=0}
+  if(rs&&rst>=settingsAt){
+    const changed=rs.winLimit!==settings.winLimit||rs.capLimit!==settings.capLimit;
+    settings=rs;settingsAt=rst;
+    if(changed){
+      results={};
+      for(const k in localEditAt)delete localEditAt[k];
+      if(scoreUI)closeScoreModal();
+    }
+  }
+  mergeResults(v.results&&typeof v.results==="object"?v.results:{});
   saveLocal();
   syncOpenModalFromRemote();
   renderAll();
@@ -653,7 +632,7 @@ function showSetupForm(mode){
           <button type="submit" class="start-btn">${editing?"💾 Lưu thay đổi":"Bắt đầu giải đấu →"}</button>
         </div>
       </form>
-      <div class="setup-foot">${editing?"Tên mới sẽ cập nhật ngay trên bảng xếp hạng, lịch thi đấu và kết quả chung cuộc.":"Sau khi lưu: vòng tròn gồm 6 trận, mỗi trận 1 set đánh 21, chạm 25. Hết vòng tròn, 2 đội đứng đầu vào chung kết và 2 đội còn lại tranh hạng 3–4."}</div>
+      <div class="setup-foot">${editing?"Tên mới sẽ cập nhật ngay trên bảng xếp hạng, lịch thi đấu và kết quả chung cuộc.":`Sau khi lưu: vòng bảng đánh 2 lượt gồm 12 trận, mỗi trận 1 set đánh ${settings.winLimit}, chạm ${settings.capLimit}. Hết vòng bảng, xếp hạng trực tiếp chọn nhất–nhì–ba–tư (không có chung kết).`}</div>
     </div>
   </div>`;
   ov.classList.remove("hidden");document.body.style.overflow="hidden";setPageInert(true);
@@ -714,12 +693,14 @@ function renderStandings(){
   const body=document.getElementById("standingsBody");if(!body)return;
   const st=standings(),done=rrDoneCount(),complete=roundRobinDecided();
   const prog=document.getElementById("rrProgress");
-  if(prog){prog.textContent=done+"/6 trận"+(complete?" · Đã xong":"");prog.classList.toggle("done",complete)}
+  if(prog){prog.textContent=done+"/"+RR_MATCHES.length+" trận"+(complete?" · Đã xong":"");prog.classList.toggle("done",complete)}
+  const awards=[["🥇 Vô địch","gold"],["🥈 Hạng nhì","silver"],["🥉 Hạng ba","bronze"],["Hạng tư",""]];
   body.innerHTML=st.map((x,i)=>{
     const rank=i+1;
     const diffTxt=(x.diff>0?"+":"")+x.diff;
     const diffCls=x.diff>0?"diff-plus":(x.diff<0?"diff-minus":"");
-    return `<tr class="${i<2?"qual-row":""} ${i===2?"cut-row":""}">
+    const last=complete?`<span class="award ${awards[i][1]}">${awards[i][0]}</span>`:(done===0?'<span class="ticket">Chưa thi đấu</span>':`<span class="ticket">Tạm hạng ${rank}</span>`);
+    return `<tr class="${complete&&i===0?"champion-row":""}">
       <td><span class="rank-num">${rank}</span></td>
       <td><span class="team-cell"><span class="tbadge" style="background:${COLOR[x.team]};width:24px;height:24px;font-size:12px">${x.team}</span><b>Đội ${x.team}</b></span></td>
       <td class="num">${x.played}</td>
@@ -727,7 +708,7 @@ function renderStandings(){
       <td class="num ${diffCls}">${diffTxt}</td>
       <td class="num">${x.pf}</td>
       <td class="num">${x.pa}</td>
-      <td>${i<2?`<span class="qualify${complete?"":" tentative"}"><span class="wide-only">${complete?"Vào chung kết":"Tạm vào chung kết"}</span><span class="compact-only">${complete?"Vào CK":"Tạm top 2"}</span></span>`:`<span class="ticket"><span class="wide-only">Tranh hạng 3–4</span><span class="compact-only">Hạng 3–4</span></span>`}</td>
+      <td>${last}</td>
     </tr>`;
   }).join("");
 }
@@ -774,46 +755,30 @@ function renderSchedule(){
       </div>`;
     }).join("");
     return `<div class="round-block">
-      <div class="round-head"><span class="rnum">LƯỢT ${r.n}</span><span class="small muted">2 sân song song · mỗi đội đánh 1 trận</span></div>
+      <div class="round-head"><span><span class="rnum">VÒNG ${r.n}</span><span class="leg-tag">${r.leg===1?"LƯỢT ĐI":"LƯỢT VỀ"}</span></span><span class="small muted">2 sân song song · mỗi đội đánh 1 trận</span></div>
       <div class="grid2">${cards}</div>
     </div>`;
   }).join("");
 }
-function koCard(m,tag){
-  const cA=COLOR[m.a],cB=COLOR[m.b];
-  const s=scoreCells(m.id);
-  const win=koWinner(m.id);
-  const label=s.done?"Sửa điểm trận "+m.roundLabel:"Ghi điểm trận "+m.roundLabel;
-  return `<div class="mcard" style="border-left:5px solid ${cA};padding-left:11px">
-    <div class="round-title">
-      <h3><span class="rnum" style="background:${tag==="CK"?"#b45309":"#0891b2"}">${tag==="CK"?"CK":"HẠNG 3–4"}</span><b style="color:${cA}">Đội ${m.a}</b><span class="vs">vs</span><b style="color:${cB}">Đội ${m.b}</b></h3>
-      ${s.done?'<span class="status-pill done">✓ Hoàn tất</span>':(s.has?'<span class="status-pill live">Đang đấu</span>':'<span class="status-pill">Chưa đấu</span>')}
-    </div>
-    <div class="games"><div class="game-row">
-      <div class="gline1">
-        <span class="gscorewrap"><span class="${s.ca}">${s.sa}</span><span class="gdash">-</span><span class="${s.cb}">${s.sb}</span></span>
-        ${scoreButton(m.id,label)}
-      </div>
-      <div class="gline2">
-        <span class="pairname" style="color:${cA}">${teamLineupHtml(m.a)}</span>
-        <span class="gdash">vs</span>
-        <span class="pairname r" style="color:${cB}">${teamLineupHtml(m.b)}</span>
-      </div>
-    </div></div>
-    ${win?`<div class="qualify win-line">🎉 Đội ${win.team} thắng (${win.sa} - ${win.sb})</div>`:""}
-  </div>`;
+function ruleSummary(){
+  const w=settings.winLimit,c=settings.capLimit;
+  return c>w?`chạm ${w} và hơn 2 điểm thì thắng; hòa ${w-1}–${w-1} đánh tiếp đến khi hơn 2 điểm hoặc chạm ${c}`:`đội chạm ${w} trước thắng`;
 }
-function renderFinal(){
-  const box=document.getElementById("finalBox");if(!box)return;
-  if(!roundRobinDecided()){box.innerHTML='<div class="result-pending">Đang chờ kết quả vòng tròn.</div>';return}
-  const m=knockoutMatches().find(x=>x.id==="final");
-  box.innerHTML=m?koCard(m,"CK"):'<div class="result-pending">Chưa xác định được 2 đội vào chung kết.</div>';
+function renderRuleTexts(){
+  const w=settings.winLimit,c=settings.capLimit;
+  const hs=document.getElementById("heroSub");
+  if(hs)hs.textContent=`4 đội A–D · 2 vận động viên/đội · vòng tròn 2 lượt (12 trận) · set ${w}, chạm ${c} · xếp hạng trực tiếp, không chung kết`;
+  const rc=document.getElementById("ruleChip");if(rc)rc.textContent=`Đánh ${w} · chạm ${c}`;
+  const note=document.getElementById("scheduleRuleNote");
+  if(note)note.innerHTML=`Vòng bảng đánh <b>2 lượt</b> (lượt đi &amp; lượt về): mỗi đội gặp 3 đối thủ 2 lần, tổng <b>12 trận</b>; mỗi lượt 3 vòng × 2 sân, mỗi đội 1 trận/vòng. Mỗi trận gồm <b>1 set đánh ${w}, chạm ${c}</b>: ${ruleSummary()}. Bấm <b>🎯</b> để ghi điểm.`;
+  const help=document.getElementById("ruleSettingHelp");
+  if(help)help.innerHTML=`Đang áp dụng: <b>${ruleSummary()}</b>. Điểm thắng từ 2–99; chạm từ điểm thắng đến 99. Đổi luật sẽ xoá kết quả đang có (giữ tên VĐV).`;
 }
-function renderBronze(){
-  const box=document.getElementById("bronzeBox");if(!box)return;
-  if(!roundRobinDecided()){box.innerHTML='<div class="result-pending">Đang chờ kết quả vòng tròn.</div>';return}
-  const m=knockoutMatches().find(x=>x.id==="bronze");
-  box.innerHTML=m?koCard(m,"H3"):'<div class="result-pending">Chưa xác định được 2 đội tranh hạng 3–4.</div>';
+function syncSettingsInputs(force){
+  const wi=document.getElementById("ruleWinLimit"),ci=document.getElementById("ruleCapLimit");
+  if(!wi||!ci)return;
+  if(force||document.activeElement!==wi)wi.value=settings.winLimit;
+  if(force||document.activeElement!==ci)ci.value=settings.capLimit;
 }
 function podRow(cls,medal,rank,team,scoreTxt){
   if(!team)return "";
@@ -823,42 +788,24 @@ function podRow(cls,medal,rank,team,scoreTxt){
     ${scoreTxt?`<span class="pscore">${scoreTxt}</span>`:""}
   </div>`;
 }
-function pendingPod(cls,medal,rank,names){
-  return `<div class="pod ${cls} pending"><span class="medal">${medal}</span><div class="pbody"><div class="prank">${rank}</div><div class="pteam">Chưa xác định</div><div class="pnames">${names}</div></div></div>`;
-}
-function teamScore(team,side,sa,sb){return team===side.a?sa+" - "+sb:sb+" - "+sa}
 function renderPodium(){
   const box=document.getElementById("podiumBox");if(!box)return;
   if(!roundRobinDecided()){
-    box.innerHTML='<div class="result-pending">Đang chờ kết quả vòng tròn — sau 6 trận, 2 đội đứng đầu vào chung kết và 2 đội còn lại tranh hạng 3–4.</div>';return;
+    box.innerHTML='<div class="result-pending">Đang chờ đủ 12 trận vòng bảng — thứ hạng sau vòng bảng quyết định trực tiếp nhất, nhì, ba, tư.</div>';return;
   }
-  const f=finalTeams(),br=bronzeTeams();
-  const w=finalWinner(),bw=bronzeWinner();
-  let r1,r2;
-  if(w){
-    const lose=w.team===f.a?f.b:f.a;
-    r1=podRow("gold","🏆","Vô địch",w.team,"thắng CK "+teamScore(w.team,f,w.sa,w.sb));
-    r2=podRow("silver","🥈","Hạng nhì",lose,teamScore(lose,f,w.sa,w.sb)+" · thua CK");
-  }else{
-    r1=pendingPod("gold","🏆","Vô địch","Chung kết: Đội "+f.a+" vs Đội "+f.b);
-    r2=pendingPod("silver","🥈","Hạng nhì","Đội thua chung kết");
-  }
-  let r3,r4;
-  if(bw){
-    const lose4=bw.team===br.a?br.b:br.a;
-    r3=podRow("bronze","🥉","Hạng ba",bw.team,"thắng tranh hạng 3–4 "+teamScore(bw.team,br,bw.sa,bw.sb));
-    r4=podRow("","4️⃣","Hạng tư",lose4,teamScore(lose4,br,bw.sa,bw.sb)+" · thua tranh hạng 3–4");
-  }else{
-    r3=pendingPod("bronze","🥉","Hạng ba","Tranh hạng 3–4: Đội "+br.a+" vs Đội "+br.b);
-    r4=pendingPod("","4️⃣","Hạng tư","Đội thua trận tranh hạng 3–4");
-  }
-  box.innerHTML=`<div class="podium">${r1}${r2}${r3}${r4}</div>`;
+  const st=standings();
+  const meta=[["gold","🏆","Vô địch"],["silver","🥈","Hạng nhì"],["bronze","🥉","Hạng ba"],["","4️⃣","Hạng tư"]];
+  box.innerHTML='<div class="podium">'+st.map((x,i)=>{
+    const statTxt=`${x.wins} thắng · ${x.diff>0?"+":""}${x.diff} hiệu số`;
+    return podRow(meta[i][0],meta[i][1],meta[i][2],x.team,statTxt);
+  }).join('')+'</div>';
 }
 function renderAll(){
-  cleanupKO();
+  renderRuleTexts();
   const showResults=roundRobinDecided();
   document.querySelectorAll(".result-card").forEach(el=>el.classList.toggle("no-info",!showResults));
-  renderTeams();renderStandings();renderSchedule();renderFinal();renderBronze();renderPodium();
+  renderTeams();renderStandings();renderSchedule();renderPodium();
+  syncSettingsInputs(false);
 }
 
 /* ===== Ghi điểm (modal) ===== */
@@ -898,12 +845,11 @@ function proceedEditDone(gameId){closeEditDone();openScoreModalNow(gameId)}
 function openScoreModalNow(gameId){
   const m=findMatch(gameId);if(!m)return;
   hideToast();
-  const ko=isKO(gameId);
   const aPair=(players[m.a]||[]).slice(),bPair=(players[m.b]||[]).slice();
   const cur=results[gameId];
   const va=cur?Number(cur.a):0,vb=cur?Number(cur.b):0;
   const cA=COLOR[m.a],cB=COLOR[m.b];
-  const headLabel=ko?(gameId==="final"?"🏆 CHUNG KẾT":"🥉 TRANH HẠNG 3–4"):`Lượt ${m.round} · Sân ${m.court}`;
+  const headLabel=`Vòng ${m.round} · ${m.leg===1?"Lượt đi":"Lượt về"} · Sân ${m.court}`;
   const ov=document.createElement("div");
   ov.className="modal-overlay";ov.id="scoreOverlay";
   ov.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Ghi điểm">
@@ -911,18 +857,18 @@ function openScoreModalNow(gameId){
       <div class="modal-title">🎯 Ghi điểm · ${headLabel}</div>
       <span class="head-right"><button type="button" onclick="closeScoreModal()" aria-label="Đóng" title="Đóng">✕</button></span>
     </div>
-    <div class="modal-hint" id="scoreHint">🏁 Đánh <b>${WIN_LIMIT}</b>, chạm <b>${SCORE_CAP}</b> · chạm 21 và hơn 2 điểm là thắng · hòa 20–20 đánh tiếp tới 25 · chạm nửa bên để cộng điểm, nút − khi bấm nhầm</div>
+    <div class="modal-hint" id="scoreHint">${scoreHintHtml()}</div>
     <div class="panels">
       <div class="side-panel" style="background:${cA}" data-side="a" onclick="scoreTap('a')">
         <button type="button" class="minus" title="Trừ 1 điểm" aria-label="Trừ 1 điểm cho đội ${m.a}" onclick="event.stopPropagation();confirmMinus('a')">−</button>
-        <div class="lab">Đội ${m.a}${ko?" · Cả đội":""}</div>
+        <div class="lab">Đội ${m.a}</div>
         <div class="pnames">${teamLineupHtml(m.a)}</div>
         <div class="bigscore" id="scoreA">${va}</div>
         <span class="tap-add">+</span>
       </div>
       <div class="side-panel" style="background:${cB}" data-side="b" onclick="scoreTap('b')">
         <button type="button" class="minus" title="Trừ 1 điểm" aria-label="Trừ 1 điểm cho đội ${m.b}" onclick="event.stopPropagation();confirmMinus('b')">−</button>
-        <div class="lab">Đội ${m.b}${ko?" · Cả đội":""}</div>
+        <div class="lab">Đội ${m.b}</div>
         <div class="pnames">${teamLineupHtml(m.b)}</div>
         <div class="bigscore" id="scoreB">${vb}</div>
         <span class="tap-add">+</span>
@@ -935,10 +881,14 @@ function openScoreModalNow(gameId){
   scoreUI={id:gameId,overlay:ov,confirmOv:null,ended:!!(cur&&isFinished(cur)),a:va,b:vb,aPair:aPair,bPair:bPair,lastEdit:0};
   resetScoreHint();
 }
-const SCORE_HINT_DEFAULT='🏁 Đánh <b>'+WIN_LIMIT+'</b>, chạm <b>'+SCORE_CAP+'</b> · chạm 21 và hơn 2 điểm là thắng · hòa 20–20 đánh tiếp tới 25 · chạm nửa bên để cộng điểm, nút − khi bấm nhầm';
+function scoreHintHtml(){
+  const w=settings.winLimit,c=settings.capLimit,d=w-1;
+  const rule=c>w?`chạm ${w} và hơn 2 điểm là thắng · hòa ${d}–${d} đánh tiếp tới ${c}`:`chạm ${w} là thắng`;
+  return `🏁 Đánh <b>${w}</b>, chạm <b>${c}</b> · ${rule} · chạm nửa bên để cộng điểm, nút − khi bấm nhầm`;
+}
 function resetScoreHint(){
   const h=document.getElementById("scoreHint");if(!h)return;
-  h.classList.remove("err");h.innerHTML=SCORE_HINT_DEFAULT;
+  h.classList.remove("err");h.innerHTML=scoreHintHtml();
 }
 function setScoreHint(msg){
   const h=document.getElementById("scoreHint");if(!h)return;
@@ -978,10 +928,10 @@ function scoreAdjust(side,delta){
   if(!scoreUI)return;
   const other=side==="a"?"b":"a";
   let n=scoreUI[side]+delta;
-  if(n>SCORE_CAP)n=SCORE_CAP;if(n<0)n=0;
+  if(n>settings.capLimit)n=settings.capLimit;if(n<0)n=0;
   if(n===scoreUI[side])return;
-  if(delta>0&&n===SCORE_CAP&&scoreUI[other]===SCORE_CAP){
-    setScoreHint("Không thể để hòa 25–25. Hãy trừ điểm đội đang dẫn trước.");
+  if(delta>0&&n===settings.capLimit&&scoreUI[other]===settings.capLimit){
+    setScoreHint(`Không thể để hòa ${settings.capLimit}–${settings.capLimit}. Hãy trừ điểm đội đang dẫn trước.`);
     return;
   }
   resetScoreHint();
@@ -999,7 +949,7 @@ function autoSaveResult(){
   if(!scoreUI)return;
   const val={a:scoreUI.a,b:scoreUI.b,done:scoreUI.ended,t:Date.now()};
   scoreUI.lastEdit=val.t;
-  writeResultSafe(scoreUI.id,val);
+  writeResult(scoreUI.id,val);
   renderAll();
 }
 function showWinBanner(winner){
@@ -1008,11 +958,10 @@ function showWinBanner(winner){
   const wTeam=winner==="a"?m.a:m.b;
   const nm=(winner==="a"?scoreUI.aPair:scoreUI.bPair).map(esc).join(" + ");
   const s=scoreUI.a+" - "+scoreUI.b;
-  let trophy="🎉",note="Đánh 21, chạm 25 — trận đấu đã kết thúc và được lưu.";
+  const champion=roundRobinDecided()?standings()[0].team:null;
+  let trophy="🎉",note=`Đánh ${settings.winLimit}, chạm ${settings.capLimit} — trận đấu đã kết thúc và được lưu.`;
   let bigWin=false;
-  if(scoreUI.id==="final"){trophy="🏆";note="ĐỘI "+wTeam+" VÔ ĐỊCH GIẢI ĐẤU!";bigWin=true}
-  else if(scoreUI.id==="bronze"){trophy="🥉";note="ĐỘI "+wTeam+" GIÀNH HẠNG BA!";bigWin=true}
-  else if(roundRobinDecided()){note="Vòng tròn đã đủ 6 trận — chung kết và tranh hạng 3–4 đã sẵn sàng!"}
+  if(champion){trophy="🏆";note="ĐỘI "+champion+" VÔ ĐỊCH GIẢI ĐẤU!";bigWin=true}
   const modal=document.querySelector("#scoreOverlay .modal");if(!modal)return;
   const cover=document.createElement("div");
   cover.className="win-cover";
@@ -1037,6 +986,53 @@ function closeScoreModal(){
   scoreUI=null;
   setPageInert(!!setupUI);
   document.body.style.overflow=setupUI?"hidden":"";
+}
+
+/* ===== Cấu hình luật tính điểm (Admin) ===== */
+function ruleInputError(msg,id){
+  showToast(msg);
+  const el=document.getElementById(id);
+  if(el){el.focus();try{el.select()}catch(_){}}
+}
+function saveRuleSettings(){
+  const wi=document.getElementById("ruleWinLimit"),ci=document.getElementById("ruleCapLimit");
+  if(!wi||!ci)return;
+  const w=Number(String(wi.value).replace(/\D/g,"")),c=Number(String(ci.value).replace(/\D/g,""));
+  if(!Number.isInteger(w)||w<2||w>99||String(wi.value).replace(/\D/g,"")===""){ruleInputError("Điểm thắng phải là số từ 2 đến 99.","ruleWinLimit");return}
+  if(!Number.isInteger(c)||c>99||String(ci.value).replace(/\D/g,"")===""){ruleInputError("Điểm chạm phải là số từ điểm thắng đến 99.","ruleCapLimit");return}
+  if(c<w){ruleInputError("Điểm chạm phải lớn hơn hoặc bằng điểm thắng.","ruleCapLimit");return}
+  if(w===settings.winLimit&&c===settings.capLimit){syncSettingsInputs(true);showToast("Luật thi đấu không thay đổi.");return}
+  if(Object.keys(results).length>0){openRuleChangeConfirm(w,c);return}
+  applyRuleSettings(w,c);
+}
+function openRuleChangeConfirm(w,c){
+  closeRuleChangeConfirm();
+  const ov=document.createElement("div");
+  ov.className="confirm-overlay";ov.id="ruleChangeOverlay";
+  ov.onclick=function(e){if(e.target===ov)closeRuleChangeConfirm()};
+  ov.innerHTML=`<div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="ruleChangeTitle">
+    <div class="confirm-icon" style="background:#fffbeb;color:#b45309">⚠️</div>
+    <div class="confirm-title" id="ruleChangeTitle">Đổi luật tính điểm?</div>
+    <div class="confirm-msg">Đổi từ <b>đánh ${settings.winLimit}, chạm ${settings.capLimit}</b> sang <b>đánh ${w}, chạm ${c}</b>.</div>
+    <div class="confirm-sub">Luật mới sẽ xoá toàn bộ ${Object.keys(results).length} kết quả đang có (giữ nguyên tên VĐV).</div>
+    <div class="confirm-actions">
+      <button type="button" class="secondary" onclick="closeRuleChangeConfirm()">Hủy</button>
+      <button type="button" class="danger" onclick="applyRuleSettings(${w},${c})">Đổi luật &amp; xoá điểm</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+}
+function closeRuleChangeConfirm(){const el=document.getElementById("ruleChangeOverlay");if(el)el.remove()}
+function applyRuleSettings(w,c){
+  const ns=normalizeSettings({winLimit:w,capLimit:c});if(!ns)return;
+  closeRuleChangeConfirm();
+  for(const k of Object.keys(results))removeResult(k);
+  if(remoteDB)remoteDB.ref(RDB+"/results").remove().catch(()=>setSync("error"));
+  settings=ns;settingsAt=Math.max(Date.now(),settingsAt+1);
+  saveLocal();
+  if(remoteDB)remoteDB.ref(RDB).update({settings:{winLimit:ns.winLimit,capLimit:ns.capLimit},settingsAt:settingsAt}).catch(()=>setSync("error"));
+  renderAll();
+  showToast(`Đã cập nhật luật: đánh ${w}, chạm ${c}. Đã xoá kết quả cũ.`);
 }
 
 /* ===== Admin ===== */
@@ -1085,41 +1081,45 @@ function resetScores(){
 }
 function resetAllData(){
   resetAt=Math.max(Date.now(),resetAt+1);
+  settings=Object.assign({},DEFAULT_SETTINGS);settingsAt=resetAt;
   players=emptyPlayers();results={};metaAt=0;
   for(const k in localEditAt)delete localEditAt[k];
   clearLocalState();
   if(remoteDB)remoteDB.ref(RDB).set(serializeState()).catch(()=>setSync("error"));
   renderAll();
+  syncSettingsInputs(true);
   showSetupForm("first");
 }
 function exportData(){
-  const blob=new Blob([JSON.stringify({app:"aecaulong",exportedAt:new Date().toISOString(),players:players,results:results,metaAt:metaAt,resetAt:resetAt},null,2)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({app:"aecaulong",exportedAt:new Date().toISOString(),players:players,results:results,metaAt:metaAt,resetAt:resetAt,settings:settings,settingsAt:settingsAt},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="aecaulong-4doi.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
 /* ===== Giả lập tỉ số (chỉ admin) ===== */
 function randomSimScore(){
+  const wl=settings.winLimit,cap=settings.capLimit;
   let w,l;
-  if(Math.random()<.2){
-    const deuce=[[22,20],[23,21],[24,22],[25,23],[25,24]];
+  if(cap>wl&&Math.random()<.2){
+    const deuce=[];
+    for(let s=wl+1;s<cap;s++)deuce.push([s,s-2]);
+    deuce.push([cap,cap-2]);
+    deuce.push([cap,cap-1]);
     const p=deuce[Math.floor(Math.random()*deuce.length)];w=p[0];l=p[1];
   }else{
-    w=WIN_LIMIT;l=Math.floor(Math.random()*(WIN_LIMIT-1));
+    w=wl;l=Math.floor(Math.random()*(wl-1));
   }
   return Math.random()<.5?[w,l]:[l,w];
 }
 function simResult(id,stamp){
   const s=randomSimScore();
-  writeResultSafe(id,{a:s[0],b:s[1],done:true,t:stamp});
+  writeResult(id,{a:s[0],b:s[1],done:true,t:stamp});
 }
 function simulateAllScores(){
   if(!hasValidPlayers(players)){showToast("Hãy nhập tên các đội trước.");return}
   let stamp=Date.now();
   for(const m of RR_MATCHES){stamp++;simResult(m.id,stamp)}
-  cleanupKO();renderAll();
-  for(const m of knockoutMatches()){stamp++;simResult(m.id,stamp)}
   renderAll();
-  showToast("🎲 Đã giả lập 6 trận vòng tròn, chung kết và tranh hạng 3–4.");
+  showToast("🎲 Đã giả lập 12 trận vòng bảng (2 lượt).");
 }
 
 /* ===== Dark mode ===== */
@@ -1141,6 +1141,7 @@ document.addEventListener("keydown",e=>{
   if(scoreUI){if(scoreUI.confirmOv)closeConfirm();else closeScoreModal();return}
   if(document.getElementById("editDoneOverlay")){closeEditDone();return}
   if(document.getElementById("adminOverlay")){closeAdmin();return}
+  if(document.getElementById("ruleChangeOverlay")){closeRuleChangeConfirm();return}
   if(setupUI==="edit")closeSetupOverlay();
 });
 /* Nếu trình duyệt khôi phục trang cũ từ bộ nhớ đệm (Back/Forward),
